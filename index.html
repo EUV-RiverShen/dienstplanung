@@ -255,12 +255,12 @@
   <div class="entries-header">
     <h2>Alle Einträge</h2>
     <div class="filter-bar">
-      <select id="filterType" onchange="renderEntries()">
+      <select id="filterType">
         <option value="">Alle Typen</option>
         <option value="unavail">Nur Nicht verfügbar</option>
         <option value="wish">Nur Wünsche</option>
       </select>
-      <input type="text" id="filterName" placeholder="Nach Name filtern..." oninput="renderEntries()" style="width:160px">
+      <input type="text" id="filterName" placeholder="Nach Name filtern..." style="width:160px">
     </div>
   </div>
   <div class="entry-list" id="entryList"></div>
@@ -635,7 +635,12 @@ function unlockApp() {
   document.getElementById('pwModalOverlay').classList.remove('open');
   // Now check name
   const hasName = loadSavedName();
-  if (!hasName) openNameModal(false);
+  if (!hasName) {
+    openNameModal(false);
+  } else {
+    // Name already set — re-render so canSee filters correctly
+    buildCal(); renderEntries(); updateStats();
+  }
 }
 
 // ── Permission check ──
@@ -710,13 +715,16 @@ function renderEntries(){
   });
 }
 
+window.renderEntries = renderEntries;
+
 // ── Edit Modal ──
 function openEditModal(id){
   id=String(id);
   const entry=entries.find(e=>String(e.id)===id);if(!entry)return;
-  editId=id;editAllDay=entry.allDay;
-  editSelSlots=new Set(entry.slots.filter(s=>SLOTS.includes(s)));
-  editCustomTags=entry.slots.filter(s=>!SLOTS.includes(s));
+  editId=id;editAllDay=entry.allDay||false;
+  const slots=Array.isArray(entry.slots)?entry.slots:[];
+  editSelSlots=new Set(slots.filter(s=>SLOTS.includes(s)));
+  editCustomTags=slots.filter(s=>!SLOTS.includes(s));
   const m=entry.month||'main',dow=slotToDate(m,entry.day).getDay();
   document.getElementById('editModalTitle').textContent=`${WDAYS[dow]}, ${dayLabel(m,entry.day)} — ${entry.type==='unavail'?'Nicht verfügbar':'Wunsch'}`;
   document.getElementById('editName').value=entry.name;
@@ -866,8 +874,8 @@ function confirmName() {
   document.getElementById('nameInput').value = val;
   document.getElementById('nameDisplay').textContent = val;
   document.getElementById('nameModalOverlay').classList.remove('open');
-  // Re-render entries to update lock/unlock state
-  renderEntries(); buildCal();
+  // Re-render so canSee/canEdit filters apply with the new name
+  buildCal(); renderEntries(); updateStats();
   showToast(`Name gespeichert: ${val}`);
 }
 window.confirmName = confirmName;
@@ -895,6 +903,9 @@ function loadSavedName() {
   document.title=`Verfügbarkeitsplaner — ${MONTH.label} ${MONTH.year}`;
   document.getElementById('adminMonth').value=String(MONTH.month);
   document.getElementById('adminYear').value=String(MONTH.year);
+  // Attach filter listeners
+  document.getElementById('filterType').addEventListener('change', ()=>renderEntries());
+  document.getElementById('filterName').addEventListener('input', ()=>renderEntries());
   // Check if already authenticated this session
   if (sessionStorage.getItem(PW_STORAGE_KEY) === '1') {
     unlockApp();
