@@ -146,6 +146,18 @@
   .name-change-btn{background:none;border:none;cursor:pointer;font-size:12px;color:var(--text-muted);font-family:'DM Sans',sans-serif;padding:0;text-decoration:underline}
   .name-change-btn:hover{color:var(--text)}
 
+  /* Password modal */
+  .pw-modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,10,8,0.75);z-index:700;align-items:center;justify-content:center;padding:1rem}
+  .pw-modal-overlay.open{display:flex}
+  .pw-modal{background:var(--surface);border-radius:var(--radius);box-shadow:0 8px 40px rgba(0,0,0,0.25);width:100%;max-width:340px;padding:2rem;text-align:center;animation:fadeUp 0.18s ease}
+  .pw-modal h2{font-size:20px;font-weight:600;margin-bottom:8px}
+  .pw-modal p{font-size:14px;color:var(--text-muted);margin-bottom:1.5rem}
+  .pw-modal-input{width:100%;padding:11px 14px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text);outline:none;margin-bottom:1rem;text-align:center;letter-spacing:0.1em}
+  .pw-modal-input:focus{border-color:#888}
+  .pw-modal-btn{width:100%;padding:11px;border-radius:var(--radius-sm);border:none;background:var(--text);color:var(--surface);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:opacity 0.12s}
+  .pw-modal-btn:hover{opacity:0.85}
+  .pw-error{font-size:13px;color:var(--red-text);margin-bottom:0.75rem;display:none}
+
   /* Admin modal */
   .admin-modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,10,8,0.45);z-index:500;align-items:center;justify-content:center;padding:1rem}
   .admin-modal-overlay.open{display:flex}
@@ -300,6 +312,17 @@
   </div>
 </div>
 
+<!-- Password Modal -->
+<div class="pw-modal-overlay open" id="pwModalOverlay">
+  <div class="pw-modal">
+    <h2>🔐 Zugang</h2>
+    <p>Bitte gib das Passwort ein um fortzufahren.</p>
+    <input type="password" class="pw-modal-input" id="pwModalInput" placeholder="Passwort..." onkeydown="if(event.key==='Enter')checkAccessPw()">
+    <div class="pw-error" id="pwError">Falsches Passwort. Bitte nochmal versuchen.</div>
+    <button class="pw-modal-btn" onclick="checkAccessPw()">Weiter</button>
+  </div>
+</div>
+
 <!-- Name Modal -->
 <div class="name-modal-overlay" id="nameModalOverlay">
   <div class="name-modal">
@@ -357,7 +380,7 @@ const firebaseConfig = {
 // ════════════════════════════════════════════════════════
 //  🔧 SCHRITT 2: Admin-Passwort festlegen
 // ════════════════════════════════════════════════════════
-const ADMIN_PASSWORD = "simssens";
+const ADMIN_PASSWORD = "DEIN_PASSWORT_HIER";
 
 // ════════════════════════════════════════════════════════
 //  🔧 SCHRITT 3: Startmonat festlegen
@@ -507,12 +530,13 @@ function buildDayCell(grid, month, day, dow, isWE, isTodayCell, isOverflow, d) {
   const cell=document.createElement('div');
   cell.className='day-cell'+(isWE?' weekend':'')+(isTodayCell?' today':'')+(isOverflow?' overflow-month':'');
   const dayEnts=getDayEntries(month,day);
-  const hasU=dayEnts.some(e=>e.type==='unavail'), hasW=dayEnts.some(e=>e.type==='wish');
+  const visibleEnts=dayEnts.filter(e=>canSee(e.name));
+  const hasU=visibleEnts.some(e=>e.type==='unavail'), hasW=visibleEnts.some(e=>e.type==='wish');
   if (hasU||hasW){const ind=document.createElement('div');ind.className='day-indicator '+(hasU&&hasW?'ind-both':hasU?'ind-u':'ind-w');cell.appendChild(ind);}
   const numEl=document.createElement('div');numEl.className='day-num';
   numEl.textContent=isOverflow?`${day} ${d.nextLabel}`:day;cell.appendChild(numEl);
   const pills=document.createElement('div');pills.className='day-pill-list';
-  dayEnts.slice(0,3).forEach(e=>{
+  visibleEnts.slice(0,3).forEach(e=>{
     const p=document.createElement('div');p.className='day-pill '+(e.type==='unavail'?'pill-u':'pill-w');
     p.textContent=e.name.split(' ')[0]+(e.allDay?' (ganzt.)':'');
     p.title=e.name+': '+(e.allDay?'Ganzer Tag':e.slots.join(', '))+(e.note?' — '+e.note:'');
@@ -521,7 +545,7 @@ function buildDayCell(grid, month, day, dow, isWE, isTodayCell, isOverflow, d) {
     p.addEventListener('click',ev=>{ev.stopPropagation();if(canEdit(e.name))openEditModal(e.id);});
     pills.appendChild(p);
   });
-  if (dayEnts.length>3){const more=document.createElement('div');more.className='day-pill';more.style.color='var(--text-muted)';more.style.background='var(--surface2)';more.textContent='+'+(dayEnts.length-3)+' weitere';pills.appendChild(more);}
+  if (visibleEnts.length>3){const more=document.createElement('div');more.className='day-pill';more.style.color='var(--text-muted)';more.style.background='var(--surface2)';more.textContent='+'+(visibleEnts.length-3)+' weitere';pills.appendChild(more);}
   cell.appendChild(pills);cell.onclick=()=>openModal(day,month);grid.appendChild(cell);
 }
 
@@ -580,10 +604,52 @@ async function saveEntry() {
 }
 window.saveEntry=saveEntry;
 
+// ── Auth state ──
+const PW_STORAGE_KEY = 'verfuegbarkeit_auth';
+let appUnlocked = false;
+
+async function checkAccessPw() {
+  const input = document.getElementById('pwModalInput').value.trim();
+  if (!input) return;
+  try {
+    const snap = await get(ref(db, 'config/password'));
+    const correctPw = snap.exists() ? snap.val() : null;
+    if (!correctPw) { unlockApp(); return; } // no pw set = open
+    if (input === correctPw) {
+      sessionStorage.setItem(PW_STORAGE_KEY, '1');
+      unlockApp();
+    } else {
+      document.getElementById('pwError').style.display = 'block';
+      document.getElementById('pwModalInput').style.borderColor = 'var(--red-accent)';
+      document.getElementById('pwModalInput').value = '';
+      setTimeout(() => {
+        document.getElementById('pwModalInput').style.borderColor = '';
+      }, 1500);
+    }
+  } catch(e) { unlockApp(); } // Firebase error = let through
+}
+window.checkAccessPw = checkAccessPw;
+
+function unlockApp() {
+  appUnlocked = true;
+  document.getElementById('pwModalOverlay').classList.remove('open');
+  // Now check name
+  const hasName = loadSavedName();
+  if (!hasName) openNameModal(false);
+}
+
 // ── Permission check ──
+function currentName() {
+  return document.getElementById('nameInput').value.trim().toLowerCase();
+}
+function isAmon() {
+  return currentName() === 'amon';
+}
 function canEdit(entryName) {
-  const currentName = document.getElementById('nameInput').value.trim().toLowerCase();
-  return currentName === 'amon' || currentName === entryName.toLowerCase();
+  return isAmon() || currentName() === entryName.toLowerCase();
+}
+function canSee(entryName) {
+  return isAmon() || currentName() === entryName.toLowerCase();
 }
 
 // ── Entries list ──
@@ -796,9 +862,11 @@ function loadSavedName() {
   document.title=`Verfügbarkeitsplaner — ${MONTH.label} ${MONTH.year}`;
   document.getElementById('adminMonth').value=String(MONTH.month);
   document.getElementById('adminYear').value=String(MONTH.year);
-  // Load saved name or show modal
-  const hasName = loadSavedName();
-  if (!hasName) openNameModal(false);
+  // Check if already authenticated this session
+  if (sessionStorage.getItem(PW_STORAGE_KEY) === '1') {
+    unlockApp();
+  }
+  // else pw modal stays open (it starts open by default)
   loadEntries();
 })();
 
