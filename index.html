@@ -655,25 +655,58 @@ function canSee(entryName) {
 // ── Entries list ──
 function renderEntries(){
   const list=document.getElementById('entryList');
-  const ft=document.getElementById('filterType').value, fn=document.getElementById('filterName').value.toLowerCase();
-  let filtered=entries.filter(e=>{if(ft&&e.type!==ft)return false;if(fn&&!e.name.toLowerCase().includes(fn))return false;return true;});
-  filtered.sort((a,b)=>{const mo=m=>m==='main'?0:1;return mo(a.month||'main')-mo(b.month||'main')||a.day-b.day||a.name.localeCompare(b.name);});
-  if(!filtered.length){list.innerHTML='<div class="empty-state">Noch keine Einträge — klick auf einen Tag im Kalender!</div>';return;}
+  const ft=document.getElementById('filterType').value;
+  const fn=document.getElementById('filterName').value.toLowerCase();
+
+  let filtered=entries.filter(e=>{
+    if(!canSee(e.name)) return false;              // visibility: own entries only (Amon sees all)
+    if(ft && e.type!==ft) return false;            // type filter
+    if(fn && !e.name.toLowerCase().includes(fn)) return false; // name search
+    return true;
+  });
+  filtered.sort((a,b)=>{
+    const mo=m=>m==='main'?0:1;
+    return mo(a.month||'main')-mo(b.month||'main')||a.day-b.day||a.name.localeCompare(b.name);
+  });
+
+  if(!filtered.length){
+    list.innerHTML='<div class="empty-state">Noch keine Einträge — klick auf einen Tag im Kalender!</div>';
+    return;
+  }
+
+  // Build rows — use data-id so no ID is ever interpolated into HTML attributes
   list.innerHTML=filtered.map(e=>{
-    const m=e.month||'main', dow=slotToDate(m,e.day).getDay();
+    const m=e.month||'main';
+    const dow=slotToDate(m,e.day).getDay();
     const timeLabel=e.allDay?'Ganzer Tag':e.slots.join(', ');
-    const badge=e.type==='unavail'?'<span class="entry-badge badge-u">🚫 Nicht verfügbar</span>':'<span class="entry-badge badge-w">✨ Wunsch</span>';
+    const badge=e.type==='unavail'
+      ?'<span class="entry-badge badge-u">🚫 Nicht verfügbar</span>'
+      :'<span class="entry-badge badge-w">✨ Wunsch</span>';
     const noteHtml=e.note?`<span class="entry-note">"${e.note}"</span>`:'';
     const editable=canEdit(e.name);
-    const hint=editable?'<span class="entry-edit-hint">✏️</span>':'<span class="entry-edit-hint" style="opacity:0.35">🔒</span>';
-    const style=editable?'':'cursor:default;opacity:0.85;';
-    return `<div class="entry-row" data-id="${e.id}" data-name="${e.name.replace(/"/g,'&quot;')}" style="${style}" title="${editable?'Klicken zum Bearbeiten':'Nur der Inhaber kann diesen Eintrag bearbeiten'}">${badge}<span class="entry-name">${e.name}</span><span class="entry-detail">${WDAYS[dow]}, ${dayLabel(m,e.day)} — ${timeLabel}</span>${noteHtml}${hint}</div>`;
+    const hint=editable
+      ?'<span class="entry-edit-hint">✏️</span>'
+      :'<span class="entry-edit-hint" style="opacity:0.35">🔒</span>';
+    const rowStyle=editable?'':'cursor:default;opacity:0.85;';
+    const safeId=String(e.id).replace(/"/g,'');
+    const safeName=e.name.replace(/"/g,'&quot;');
+    return `<div class="entry-row" data-id="${safeId}" data-name="${safeName}" style="${rowStyle}">`
+      +`${badge}<span class="entry-name">${e.name}</span>`
+      +`<span class="entry-detail">${WDAYS[dow]}, ${dayLabel(m,e.day)} — ${timeLabel}</span>`
+      +`${noteHtml}${hint}</div>`;
   }).join('');
+
+  // Attach listeners AFTER innerHTML is set
   list.querySelectorAll('.entry-row').forEach(row=>{
     const id=row.dataset.id;
     const name=row.dataset.name;
-    row.addEventListener('click',()=>{ if(canEdit(name)) openEditModal(id); });
-    row.addEventListener('contextmenu',ev=>{ if(canEdit(name)){ showCtxMenu(ev,id); } else { ev.preventDefault(); } });
+    row.addEventListener('click', ()=>{
+      if(canEdit(name)) openEditModal(id);
+    });
+    row.addEventListener('contextmenu', ev=>{
+      ev.preventDefault();
+      if(canEdit(name)) showCtxMenu(ev, id);
+    });
   });
 }
 
