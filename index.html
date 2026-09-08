@@ -194,6 +194,7 @@
       <p>Trage ein, wann du nicht kannst oder dir Schichten wünschst. Klick auf einen Tag.</p>
     </div>
     <div class="header-actions">
+      <button class="btn" onclick="exportData()">⬇ Exportieren</button>
       <button class="btn btn-admin" onclick="openAdminPanel('month')">⚙️ Admin</button>
     </div>
   </div>
@@ -603,6 +604,23 @@ async function saveEntry() {
   buildCal(); renderEntries(); updateStats(); closeModal();
 }
 window.saveEntry=saveEntry;
+
+// ── Export ──
+async function exportData() {
+  setLoading(true);
+  try {
+    const snap = await get(dbRef());
+    const data = snap.exists() ? Object.values(snap.val()) : [];
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `verfuegbarkeit_${MONTH.label}${MONTH.year}.json`;
+    a.click();
+    showToast(`${data.length} Einträge exportiert!`);
+  } catch(e) { showToast('⚠️ Export fehlgeschlagen'); }
+  setLoading(false);
+}
+window.exportData = exportData;
 
 // ── Auth state ──
 const PW_STORAGE_KEY = 'verfuegbarkeit_auth';
