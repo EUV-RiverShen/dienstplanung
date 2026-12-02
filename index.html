@@ -122,8 +122,9 @@
   .time-manual-input{width:72px;padding:5px 7px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);color:var(--text);font-size:13px;text-align:center}
   .time-manual-input:focus{outline:none;border-color:var(--accent)}
   .time-manual-sep{color:var(--text-muted);font-size:14px}
-  .time-manual-add{padding:5px 11px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--accent);font-size:16px;cursor:pointer;line-height:1}
-  .time-manual-add:hover{background:var(--accent);color:#fff}
+  .time-manual-label{font-size:12px;color:var(--text-muted);min-width:22px}
+  .time-manual-clear{display:none;align-items:center;justify-content:center;padding:4px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--text-muted);font-size:12px;cursor:pointer;line-height:1}
+  .time-manual-clear:hover{border-color:var(--red-border);color:var(--red-text)}
   .time-track{position:relative;height:36px;background:var(--surface2);border-radius:6px;border:1px solid var(--border-strong);overflow:hidden;cursor:crosshair}
   .time-track-slot{position:absolute;top:0;bottom:0;border-radius:4px;pointer-events:none;transition:opacity 0.1s}
   .time-track-slot.type-u{background:var(--red-accent);opacity:0.8}
@@ -899,52 +900,124 @@ function setEditReason(r){
 window.setReason=setReason;window.setMultiReason=setMultiReason;window.setEditReason=setEditReason;
 
 // ══════════════════════════════════════════════
-//  Zeitschiene (Time track)
+//  Zeitschiene — Single Slot, bidirektional
 // ══════════════════════════════════════════════
+// slotsArr wird als Array mit max. 1 Objekt {start,end,label} genutzt.
+// Alle Interaktionen (Drag, Resize, Inputs, Schicht-Buttons) sync.
+
 function buildTimeTrack(trackId, hoverId, rulerHint, slotsListId, slotsArr, modeType, shiftBtnsId){
   const track=document.getElementById(trackId);
   const hover=document.getElementById(hoverId);
   if(!track)return;
-  // Ruler ticks — 6, 9, 12, 15, 18, 21
+
+  // Ruler
   const ruler=document.getElementById(rulerHint);
   if(ruler){
     const ticks=[];
     for(let h=6;h<=23;h+=3)ticks.push(`<span style="left:${hoursToPercent(h)}%">${h}</span>`);
     ruler.innerHTML=ticks.join('');
   }
+
   // Schicht-Buttons
   const shiftC=document.getElementById(shiftBtnsId);
   if(shiftC){
+    const sl=slotsArr[0];
     shiftC.innerHTML=SHIFT_LABELS.map(s=>{
       const hours=shiftToHours(s);
-      const active=hours&&slotsArr.some(sl=>Math.abs(sl.start-hours[0])<0.1&&Math.abs(sl.end-hours[1])<0.1);
-      return`<button class="time-shift-btn${active?(modeType==='unavail'?' sel-u':' sel-w'):''}" onclick="toggleShift('${trackId}','${hoverId}','${rulerHint}','${slotsListId}','${shiftBtnsId}','${s}')">${s}</button>`;
+      const active=sl&&hours&&Math.abs(sl.start-hours[0])<0.1&&Math.abs(sl.end-hours[1])<0.1;
+      return`<button class="time-shift-btn${active?(modeType==='unavail'?' sel-u':' sel-w'):''}" onclick="setShiftSlot('${trackId}','${hoverId}','${rulerHint}','${slotsListId}','${modeType}','${shiftBtnsId}','${s}')">${s}</button>`;
     }).join('');
   }
-  // Manual time inputs — below shift buttons
+
+  // Zahlen-Inputs: einmalig erstellen, danach nur Werte setzen
   const manualId=trackId+'_manual';
   let manualWrap=document.getElementById(manualId);
   if(!manualWrap){
     manualWrap=document.createElement('div');
-    manualWrap.id=manualId;
-    manualWrap.className='time-manual-wrap';
-    const addCall=`addManualSlot('${trackId}','${hoverId}','${rulerHint}','${slotsListId}','${modeType}','${shiftBtnsId}')`;
+    manualWrap.id=manualId;manualWrap.className='time-manual-wrap';
+    const ctx=`'${trackId}','${hoverId}','${rulerHint}','${slotsListId}','${modeType}','${shiftBtnsId}'`;
     manualWrap.innerHTML=`
-      <input type="number" class="time-manual-input" id="${trackId}_from" min="5.75" max="23" step="0.25" placeholder="Von" onkeydown="if(event.key==='Enter')document.getElementById('${trackId}_to').focus()">
+      <span class="time-manual-label">Von</span>
+      <input type="number" class="time-manual-input" id="${trackId}_from" min="5.75" max="23" step="0.25" placeholder="5:45"
+        oninput="syncInputsToTrack(${ctx})"
+        onkeydown="if(event.key==='Enter')document.getElementById('${trackId}_to').focus()">
       <span class="time-manual-sep">–</span>
-      <input type="number" class="time-manual-input" id="${trackId}_to" min="6" max="23.25" step="0.25" placeholder="Bis" onkeydown="if(event.key==='Enter'){${addCall}}">
-      <button class="time-manual-add" onclick="${addCall}">＋</button>`;
-    track.parentNode.insertBefore(manualWrap, track.nextSibling.nextSibling||null);
+      <span class="time-manual-label">Bis</span>
+      <input type="number" class="time-manual-input" id="${trackId}_to" min="6" max="23.25" step="0.25" placeholder="23:15"
+        oninput="syncInputsToTrack(${ctx})"
+        onkeydown="if(event.key==='Enter')syncInputsToTrack(${ctx})">
+      <button class="time-manual-clear" id="${trackId}_clear" onclick="clearTrackSlot(${ctx})" title="Zeit löschen">✕</button>`;
+    // Insert after slotsListId element or after track
+    const listEl=document.getElementById(slotsListId);
+    const insertAfter=listEl||track;
+    insertAfter.parentNode.insertBefore(manualWrap,insertAfter.nextSibling);
   }
-  renderTrackSlots(trackId, slotsListId, slotsArr, modeType, shiftBtnsId, hoverId, rulerHint);
-  // Drag to add
-  let dragStart=null;
+
+  // Inputs mit aktuellem Slot befüllen
+  const fromEl=document.getElementById(trackId+'_from');
+  const toEl=document.getElementById(trackId+'_to');
+  const clearBtn=document.getElementById(trackId+'_clear');
+  const sl=slotsArr[0];
+  if(fromEl&&toEl){
+    fromEl.value=sl?hoursToInputVal(sl.start):'';
+    toEl.value=sl?hoursToInputVal(sl.end):'';
+  }
+  if(clearBtn)clearBtn.style.display=sl?'inline-flex':'none';
+
+  // Slot auf Schiene zeichnen
+  track.querySelectorAll('.time-track-slot').forEach(el=>el.remove());
+  if(sl){
+    const cls=modeType==='unavail'?'type-u':'type-w';
+    const el=document.createElement('div');el.className='time-track-slot '+cls;
+    el.style.left=hoursToPercent(sl.start)+'%';
+    el.style.width=(hoursToPercent(sl.end)-hoursToPercent(sl.start))+'%';
+
+    // Linker Handle
+    const lh=document.createElement('div');lh.className='slot-resize-handle slot-resize-l';
+    lh.onmousedown=e=>{
+      e.stopPropagation();e.preventDefault();
+      const rect=track.getBoundingClientRect();
+      const onMove=ev=>{
+        const p=Math.max(0,Math.min(1,(ev.clientX-rect.left)/rect.width));
+        let v=Math.round((TRACK_START+p*(TRACK_END-TRACK_START))*4)/4;
+        v=Math.max(TRACK_START,Math.min(sl.end-0.25,v));
+        sl.start=v;sl.label=slotLabel(sl.start,sl.end);
+        el.style.left=hoursToPercent(sl.start)+'%';
+        el.style.width=(hoursToPercent(sl.end)-hoursToPercent(sl.start))+'%';
+        if(fromEl)fromEl.value=hoursToInputVal(sl.start);
+      };
+      const onUp=()=>{document.removeEventListener('mousemove',onMove);document.removeEventListener('mouseup',onUp);buildTimeTrack(trackId,hoverId,rulerHint,slotsListId,slotsArr,modeType,shiftBtnsId);};
+      document.addEventListener('mousemove',onMove);document.addEventListener('mouseup',onUp);
+    };
+
+    // Rechter Handle
+    const rh=document.createElement('div');rh.className='slot-resize-handle slot-resize-r';
+    rh.onmousedown=e=>{
+      e.stopPropagation();e.preventDefault();
+      const rect=track.getBoundingClientRect();
+      const onMove=ev=>{
+        const p=Math.max(0,Math.min(1,(ev.clientX-rect.left)/rect.width));
+        let v=Math.round((TRACK_START+p*(TRACK_END-TRACK_START))*4)/4;
+        v=Math.min(TRACK_END,Math.max(sl.start+0.25,v));
+        sl.end=v;sl.label=slotLabel(sl.start,sl.end);
+        el.style.width=(hoursToPercent(sl.end)-hoursToPercent(sl.start))+'%';
+        if(toEl)toEl.value=hoursToInputVal(sl.end);
+      };
+      const onUp=()=>{document.removeEventListener('mousemove',onMove);document.removeEventListener('mouseup',onUp);buildTimeTrack(trackId,hoverId,rulerHint,slotsListId,slotsArr,modeType,shiftBtnsId);};
+      document.addEventListener('mousemove',onMove);document.addEventListener('mouseup',onUp);
+    };
+
+    el.appendChild(lh);el.appendChild(rh);
+    track.appendChild(el);
+  }
+
+  // Drag auf leere Schiene → neuen Slot setzen (ersetzt alten)
   track.onmousedown=e=>{
-    if(e.button!==0)return;
+    if(e.button!==0||e.target.classList.contains('slot-resize-handle'))return;
     e.preventDefault();
     const rect=track.getBoundingClientRect();
     const pct=(e.clientX-rect.left)/rect.width;
-    dragStart=TRACK_START+pct*(TRACK_END-TRACK_START);
+    let dragStart=TRACK_START+pct*(TRACK_END-TRACK_START);
     hover.style.display='block';
     const onMove=ev=>{
       const p=(ev.clientX-rect.left)/rect.width;
@@ -962,113 +1035,53 @@ function buildTimeTrack(trackId, hoverId, rulerHint, slotsListId, slotsArr, mode
       let s=Math.min(dragStart,h),en=Math.max(dragStart,h);
       s=Math.round(s*4)/4;en=Math.round(en*4)/4;
       if(en-s<0.25)return;
-      s=Math.max(TRACK_START,s);en=Math.min(TRACK_END,en);
-      slotsArr.push({start:s,end:en,label:slotLabel(s,en)});
+      slotsArr.length=0;
+      slotsArr.push({start:Math.max(TRACK_START,s),end:Math.min(TRACK_END,en),label:slotLabel(s,en)});
       buildTimeTrack(trackId,hoverId,rulerHint,slotsListId,slotsArr,modeType,shiftBtnsId);
     };
-    document.addEventListener('mousemove',onMove);
-    document.addEventListener('mouseup',onUp);
+    document.addEventListener('mousemove',onMove);document.addEventListener('mouseup',onUp);
   };
+
+  // Tag-Liste (für Speichern-Anzeige)
+  const list=document.getElementById(slotsListId);
+  if(list)list.innerHTML=sl?`<span class="time-slot-tag ${modeType==='unavail'?'type-u':'type-w'}">${sl.label} Uhr</span>`:'';
 }
 
-function renderTrackSlots(trackId, slotsListId, slotsArr, modeType, shiftBtnsId, hoverId, rulerHint){
-  const track=document.getElementById(trackId);if(!track)return;
-  // remove old slot elements
-  track.querySelectorAll('.time-track-slot').forEach(el=>el.remove());
-  const cls=APPROVED_REASONS.includes(slotsArr._reason||'')?'type-approved':modeType==='unavail'?'type-u':'type-w';
-  slotsArr.forEach((sl,i)=>{
-    const el=document.createElement('div');el.className='time-track-slot '+cls;
-    el.style.left=hoursToPercent(sl.start)+'%';
-    el.style.width=(hoursToPercent(sl.end)-hoursToPercent(sl.start))+'%';
-    el.title=sl.label+' Uhr';
-    // Left resize handle
-    const lh=document.createElement('div');lh.className='slot-resize-handle slot-resize-l';
-    lh.onmousedown=e=>{
-      e.stopPropagation();e.preventDefault();
-      const rect=track.getBoundingClientRect();
-      const onMove=ev=>{
-        const p=Math.max(0,Math.min(1,(ev.clientX-rect.left)/rect.width));
-        let newStart=Math.round((TRACK_START+p*(TRACK_END-TRACK_START))*4)/4;
-        newStart=Math.max(TRACK_START,Math.min(sl.end-0.25,newStart));
-        sl.start=newStart;sl.label=slotLabel(sl.start,sl.end);
-        el.style.left=hoursToPercent(sl.start)+'%';
-        el.style.width=(hoursToPercent(sl.end)-hoursToPercent(sl.start))+'%';
-        el.title=sl.label+' Uhr';
-      };
-      const onUp=()=>{
-        document.removeEventListener('mousemove',onMove);
-        document.removeEventListener('mouseup',onUp);
-        renderTrackSlots(trackId,slotsListId,slotsArr,modeType,shiftBtnsId,hoverId,rulerHint);
-      };
-      document.addEventListener('mousemove',onMove);document.addEventListener('mouseup',onUp);
-    };
-    // Right resize handle
-    const rh=document.createElement('div');rh.className='slot-resize-handle slot-resize-r';
-    rh.onmousedown=e=>{
-      e.stopPropagation();e.preventDefault();
-      const rect=track.getBoundingClientRect();
-      const onMove=ev=>{
-        const p=Math.max(0,Math.min(1,(ev.clientX-rect.left)/rect.width));
-        let newEnd=Math.round((TRACK_START+p*(TRACK_END-TRACK_START))*4)/4;
-        newEnd=Math.min(TRACK_END,Math.max(sl.start+0.25,newEnd));
-        sl.end=newEnd;sl.label=slotLabel(sl.start,sl.end);
-        el.style.width=(hoursToPercent(sl.end)-hoursToPercent(sl.start))+'%';
-        el.title=sl.label+' Uhr';
-      };
-      const onUp=()=>{
-        document.removeEventListener('mousemove',onMove);
-        document.removeEventListener('mouseup',onUp);
-        renderTrackSlots(trackId,slotsListId,slotsArr,modeType,shiftBtnsId,hoverId,rulerHint);
-      };
-      document.addEventListener('mousemove',onMove);document.addEventListener('mouseup',onUp);
-    };
-    el.appendChild(lh);el.appendChild(rh);
-    track.appendChild(el);
-  });
-  const list=document.getElementById(slotsListId);if(!list)return;
-  const tagCls=modeType==='unavail'?'type-u':'type-w';
-  list.innerHTML=slotsArr.map((sl,i)=>{
-    const fnName=slotsListId.startsWith('multi')?`multiRemoveTimeSlot(${i})`:`removeTimeSlot(${i})`;
-    return`<span class="time-slot-tag ${tagCls}">${sl.label} Uhr<button class="time-slot-del" onclick="${fnName}">×</button></span>`;
-  }).join('');
-  // refresh shift buttons
-  const shiftC=document.getElementById(shiftBtnsId);if(shiftC){
-    shiftC.querySelectorAll('.time-shift-btn').forEach(btn=>{
-      const hours=shiftToHours(btn.textContent.replace(' Uhr',''));
-      const active=hours&&slotsArr.some(sl=>Math.abs(sl.start-hours[0])<0.1&&Math.abs(sl.end-hours[1])<0.1);
-      btn.className='time-shift-btn'+(active?(modeType==='unavail'?' sel-u':' sel-w'):'');
-    });
-  }
-}
+// Hilfsfunktion: Dezimalstunden → HH.MM für input[type=number] (z.B. 9.5 → "9.5" aber angezeigt als 9,5)
+function hoursToInputVal(h){return Math.round(h*100)/100;}
 
-function addManualSlot(trackId,hoverId,rulerHint,slotsListId,modeType,shiftBtnsId){
+// Inputs → Slot + Schiene
+function syncInputsToTrack(trackId,hoverId,rulerHint,slotsListId,modeType,shiftBtnsId){
   const fromEl=document.getElementById(trackId+'_from');
   const toEl=document.getElementById(trackId+'_to');
+  const slotsArr=slotsListId.startsWith('multi')?multiTimeSlots:timeSlots;
   let s=parseFloat(fromEl.value),en=parseFloat(toEl.value);
-  if(isNaN(s)||isNaN(en)){showToast('Bitte Von und Bis eingeben.');return;}
+  if(isNaN(s)||isNaN(en)||en-s<0.25){slotsArr.length=0;buildTimeTrack(trackId,hoverId,rulerHint,slotsListId,slotsArr,modeType,shiftBtnsId);return;}
   s=Math.round(Math.max(TRACK_START,s)*4)/4;
   en=Math.round(Math.min(TRACK_END,en)*4)/4;
-  if(en-s<0.25){showToast('Mindestens 15 Minuten.');return;}
-  const slotsArr=slotsListId.startsWith('multi')?multiTimeSlots:timeSlots;
+  slotsArr.length=0;
   slotsArr.push({start:s,end:en,label:slotLabel(s,en)});
-  fromEl.value='';toEl.value='';
   buildTimeTrack(trackId,hoverId,rulerHint,slotsListId,slotsArr,modeType,shiftBtnsId);
 }
-window.addManualSlot=addManualSlot;
+window.syncInputsToTrack=syncInputsToTrack;
 
-function toggleShift(trackId,hoverId,rulerHint,slotsListId,shiftBtnsId,label){
+function clearTrackSlot(trackId,hoverId,rulerHint,slotsListId,modeType,shiftBtnsId){
+  const slotsArr=slotsListId.startsWith('multi')?multiTimeSlots:timeSlots;
+  slotsArr.length=0;
+  buildTimeTrack(trackId,hoverId,rulerHint,slotsListId,slotsArr,modeType,shiftBtnsId);
+}
+window.clearTrackSlot=clearTrackSlot;
+
+function setShiftSlot(trackId,hoverId,rulerHint,slotsListId,modeType,shiftBtnsId,label){
   const slotsArr=slotsListId.startsWith('multi')?multiTimeSlots:timeSlots;
   const hours=shiftToHours(label);if(!hours)return;
-  const idx=slotsArr.findIndex(sl=>Math.abs(sl.start-hours[0])<0.1&&Math.abs(sl.end-hours[1])<0.1);
-  if(idx>=0)slotsArr.splice(idx,1);
-  else slotsArr.push({start:hours[0],end:hours[1],label:slotLabel(hours[0],hours[1])});
-  buildTimeTrack(trackId,hoverId,rulerHint,slotsListId,slotsArr,mode,shiftBtnsId);
+  const sl=slotsArr[0];
+  const alreadySet=sl&&Math.abs(sl.start-hours[0])<0.1&&Math.abs(sl.end-hours[1])<0.1;
+  slotsArr.length=0;
+  if(!alreadySet)slotsArr.push({start:hours[0],end:hours[1],label:slotLabel(hours[0],hours[1])});
+  buildTimeTrack(trackId,hoverId,rulerHint,slotsListId,slotsArr,modeType,shiftBtnsId);
 }
-window.toggleShift=toggleShift;
-
-function removeTimeSlot(i){timeSlots.splice(i,1);refreshSingleTrack();}
-function multiRemoveTimeSlot(i){multiTimeSlots.splice(i,1);refreshMultiTrack();}
-window.removeTimeSlot=removeTimeSlot;window.multiRemoveTimeSlot=multiRemoveTimeSlot;
+window.setShiftSlot=setShiftSlot;
 
 function refreshSingleTrack(){buildTimeTrack('timeTrack','timeHover','timeRuler','timeSlotsList',timeSlots,mode,'shiftBtns');}
 function refreshMultiTrack(){buildTimeTrack('multiTimeTrack','multiTimeHover','multiTimeRuler','multiTimeSlotsList',multiTimeSlots,mode,'multiShiftBtns');}
@@ -1084,6 +1097,8 @@ function openModal(day,month){
   document.getElementById('noteInput').value='';
   document.getElementById('reasonInput').value='';
   document.getElementById('reasonWarn').classList.remove('show');
+  // allDay-State zurücksetzen
+  ['timeTrackWrap','shiftBtns'].forEach(id=>{const el=document.getElementById(id);if(el){el.style.opacity='';el.style.pointerEvents='';}});
   const dow=slotToDate(month,day).getDay();
   document.getElementById('modalTitle').textContent=`${WDAYS[dow]}, ${dayLabel(month,day)} ${MONTH.year}`;
   document.getElementById('modalSubtitle').textContent='';
@@ -1154,6 +1169,8 @@ function openMultiModal(){
   document.getElementById('multiNoteInput').value='';
   document.getElementById('multiReasonInput').value='';
   document.getElementById('multiReasonWarn').classList.remove('show');
+  // allDay-State zurücksetzen
+  ['multiTimeTrackWrap','multiShiftBtns'].forEach(id=>{const el=document.getElementById(id);if(el){el.style.opacity='';el.style.pointerEvents='';}});
   const isUnavail=mode==='unavail';
   document.getElementById('multiReasonSection').style.display=isUnavail?'block':'none';
   if(isUnavail)buildReasonChips('multiReasonChips',multiReasonVal,'setMultiReason');
