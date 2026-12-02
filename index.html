@@ -14,10 +14,11 @@
     --text:#1A1917;--text-muted:#7A7872;--text-hint:#AEACA4;
     --red-bg:#FDF0EF;--red-border:#F09595;--red-text:#A32D2D;--red-accent:#E24B4A;
     --green-bg:#EEF5E6;--green-border:#97C459;--green-text:#3B6D11;--green-accent:#639922;
+    --blue-bg:#EEF3FC;--blue-border:#8FB3EE;--blue-text:#1A4A9E;--blue-accent:#2563EB;
     --radius:10px;--radius-sm:6px;--shadow:0 2px 12px rgba(0,0,0,0.07);
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:2rem 1rem}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:2rem 1rem;user-select:none}
   .container{max-width:960px;margin:0 auto}
   .page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2rem;flex-wrap:wrap;gap:1rem}
   .page-header h1{font-size:26px;font-weight:600;letter-spacing:-0.5px}
@@ -29,6 +30,8 @@
   .btn-danger:hover{background:var(--red-bg)}
   .btn-admin{border-color:#C8A84B;color:#7A5C00;background:#FFFBF0}
   .btn-admin:hover{background:#FFF3CC}
+  .btn-primary{background:var(--text);color:var(--surface);border-color:var(--text)}
+  .btn-primary:hover{opacity:0.85;background:var(--text)}
   /* Month navigation */
   .month-nav{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem}
   .month-nav-btn{width:36px;height:36px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.12s;flex-shrink:0}
@@ -39,39 +42,65 @@
   .mode-toggle button{padding:8px 14px;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;color:var(--text-muted);transition:background 0.12s,color 0.12s}
   .mode-toggle button.active-unavail{background:var(--red-bg);color:var(--red-text)}
   .mode-toggle button.active-wish{background:var(--green-bg);color:var(--green-text)}
-  .legend{display:flex;gap:18px;margin-bottom:1.5rem;flex-wrap:wrap;align-items:center}
+  .legend{display:flex;gap:18px;margin-bottom:1rem;flex-wrap:wrap;align-items:center}
   .legend-item{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-muted)}
   .leg-dot{width:10px;height:10px;border-radius:50%}
+  /* Multi-select bar */
+  .multisel-bar{display:none;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--blue-border);background:var(--blue-bg);margin-bottom:1rem;flex-wrap:wrap}
+  .multisel-bar.visible{display:flex}
+  .multisel-count{font-size:13px;font-weight:600;color:var(--blue-text)}
+  .multisel-hint{font-size:12px;color:var(--blue-text);opacity:0.7}
+  .multisel-actions{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+  .multisel-btn{padding:6px 12px;border-radius:var(--radius-sm);border:1px solid var(--blue-border);background:var(--surface);color:var(--blue-text);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:background 0.1s}
+  .multisel-btn:hover{background:#dce8fc}
+  .multisel-btn.apply{background:var(--blue-accent);color:#fff;border-color:var(--blue-accent)}
+  .multisel-btn.apply:hover{opacity:0.88;background:var(--blue-accent)}
+  .multisel-btn.cancel{border-color:var(--border-strong);color:var(--text-muted)}
+  .multisel-btn.cancel:hover{background:var(--surface2)}
+  /* Calendar */
   .cal-wrapper{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden;margin-bottom:2rem}
   .cal-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid var(--border)}
   .cal-wday{padding:10px 0;text-align:center;font-size:12px;font-weight:500;color:var(--text-muted);letter-spacing:0.04em;text-transform:uppercase}
   .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-  .day-cell{border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:8px;min-height:90px;cursor:pointer;position:relative;transition:background 0.1s;overflow:hidden}
+  .day-cell{border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:8px;min-height:90px;cursor:pointer;position:relative;transition:background 0.1s,outline 0.05s;overflow:hidden;outline:2px solid transparent;outline-offset:-2px}
   .day-cell:nth-child(7n){border-right:none}
-  .day-cell:hover{background:var(--surface2)}
-  .day-cell.empty{background:var(--bg);cursor:default;border-color:var(--border)}
-  .day-cell.empty:hover{background:var(--bg)}
+  .day-cell:hover:not(.empty){background:var(--surface2)}
+  .day-cell.empty{background:var(--bg);cursor:default}
   .day-cell.weekend{background:#FAFAF7}
-  .day-cell.weekend:hover{background:var(--surface2)}
-  .day-cell.overflow-month{opacity:0.7}
-  .day-cell.overflow-month .day-num{color:var(--text-hint);font-size:11px}
+  .day-cell.weekend:hover:not(.empty){background:#f0efea}
+  .day-cell.overflow-month{opacity:0.65}
   .day-cell.overflow-month:hover{opacity:1;background:var(--surface2)}
-  .day-num{font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:5px;font-family:'DM Mono',monospace}
+  .day-cell.selected-day{background:var(--blue-bg) !important;outline:2px solid var(--blue-accent)}
+  .day-cell.drag-hover:not(.selected-day){background:#dce8fc !important;outline:2px solid var(--blue-border)}
+  .day-num{font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:5px;font-family:'DM Mono',monospace;pointer-events:none}
   .day-cell.today .day-num{color:#185FA5}
-  .day-pill-list{display:flex;flex-direction:column;gap:2px}
-  .day-pill{font-size:10px;font-weight:500;padding:2px 6px;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .day-cell.selected-day .day-num{color:var(--blue-text)}
+  .day-pill-list{display:flex;flex-direction:column;gap:2px;pointer-events:none}
+  .day-pill{font-size:10px;font-weight:500;padding:2px 6px;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto}
   .pill-u{background:var(--red-bg);color:var(--red-text);border:1px solid var(--red-border)}
   .pill-w{background:var(--green-bg);color:var(--green-text);border:1px solid var(--green-border)}
-  .day-indicator{position:absolute;top:0;left:0;width:3px;height:100%}
+  .day-indicator{position:absolute;top:0;left:0;width:3px;height:100%;pointer-events:none}
   .ind-u{background:var(--red-accent)}.ind-w{background:var(--green-accent)}
   .ind-both{background:linear-gradient(to bottom,var(--red-accent) 50%,var(--green-accent) 50%)}
+  /* Modals */
   .modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,10,8,0.45);z-index:200;align-items:center;justify-content:center;padding:1rem}
   .modal-overlay.open{display:flex}
-  .modal{background:var(--surface);border-radius:var(--radius);box-shadow:0 8px 40px rgba(0,0,0,0.18);width:100%;max-width:400px;padding:1.5rem;position:relative;animation:fadeUp 0.18s ease}
+  .modal{background:var(--surface);border-radius:var(--radius);box-shadow:0 8px 40px rgba(0,0,0,0.18);width:100%;max-width:420px;padding:1.5rem;position:relative;animation:fadeUp 0.18s ease;max-height:92vh;overflow-y:auto}
   @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
   .modal-close{position:absolute;top:14px;right:14px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-muted);line-height:1;font-family:'DM Sans',sans-serif}
-  .modal h2{font-size:17px;font-weight:600;margin-bottom:1.25rem}
+  .modal h2{font-size:17px;font-weight:600;margin-bottom:4px}
+  .modal-subtitle{font-size:12px;color:var(--text-muted);margin-bottom:1.25rem}
   .modal-section-label,.edit-field-label{font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px}
+  /* Grund (Reason) */
+  .reason-wrap{margin-bottom:1.25rem}
+  .reason-suggestions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .reason-chip{padding:5px 11px;border-radius:20px;font-size:12px;font-weight:500;border:1px solid var(--border-strong);background:var(--surface);color:var(--text-muted);cursor:pointer;transition:background 0.1s,color 0.1s,border-color 0.1s}
+  .reason-chip:hover{background:var(--red-bg);color:var(--red-text);border-color:var(--red-border)}
+  .reason-chip.selected{background:var(--red-bg);color:var(--red-text);border-color:var(--red-border)}
+  .reason-input{width:100%;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none}
+  .reason-input:focus{border-color:#888}
+  .reason-optional{font-size:11px;color:var(--text-hint);margin-top:5px}
+  /* Allday / Slots */
   .allday-btn,.edit-allday-btn{width:100%;padding:9px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;color:var(--text);margin-bottom:0.75rem;transition:background 0.12s}
   .allday-btn{margin-bottom:1rem}
   .allday-btn.sel-u,.edit-allday-btn.sel-u{background:var(--red-bg);border-color:var(--red-border);color:var(--red-text)}
@@ -96,6 +125,7 @@
   .note-input:focus{border-color:#888}
   .save-btn{width:100%;padding:10px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--text);color:var(--surface);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:opacity 0.12s}
   .save-btn:hover{opacity:0.85}
+  /* Entries */
   .entries-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
   .entries-header h2{font-size:16px;font-weight:600}
   .entry-list{display:flex;flex-direction:column;gap:6px}
@@ -106,9 +136,11 @@
   .badge-w{background:var(--green-bg);color:var(--green-text)}
   .entry-name{font-weight:600}
   .entry-detail{color:var(--text-muted);font-size:12px}
+  .entry-reason{font-size:12px;color:var(--red-text);font-weight:500}
   .entry-note{font-style:italic;color:var(--text-muted);font-size:12px}
   .entry-edit-hint{margin-left:auto;font-size:11px;color:var(--text-hint);white-space:nowrap}
   .empty-state{text-align:center;padding:2rem;color:var(--text-muted);font-size:14px;background:var(--surface);border-radius:var(--radius-sm);border:1px solid var(--border)}
+  /* Edit modal */
   .edit-modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,10,8,0.45);z-index:300;align-items:center;justify-content:center;padding:1rem}
   .edit-modal-overlay.open{display:flex}
   .edit-modal{background:var(--surface);border-radius:var(--radius);box-shadow:0 8px 40px rgba(0,0,0,0.18);width:100%;max-width:420px;padding:1.5rem;position:relative;animation:fadeUp 0.18s ease;max-height:90vh;overflow-y:auto}
@@ -120,6 +152,10 @@
   .edit-save-btn:hover{opacity:0.85}
   .edit-del-btn{padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--red-border);background:var(--surface);color:var(--red-text);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:background 0.12s}
   .edit-del-btn:hover{background:var(--red-bg)}
+  /* Multi-day modal extra */
+  .multiday-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:1rem}
+  .multiday-tag{padding:3px 10px;border-radius:12px;font-size:11px;font-weight:500;background:var(--blue-bg);color:var(--blue-text);border:1px solid var(--blue-border)}
+  /* Ctx menu */
   .ctx-menu{display:none;position:fixed;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-sm);box-shadow:0 4px 20px rgba(0,0,0,0.14);z-index:400;min-width:160px;padding:4px 0}
   .ctx-menu.open{display:block}
   .ctx-item{padding:8px 14px;font-size:13px;cursor:pointer;color:var(--text);font-family:'DM Sans',sans-serif;transition:background 0.1s}
@@ -127,13 +163,15 @@
   .ctx-item.danger{color:var(--red-text)}
   .ctx-item.danger:hover{background:var(--red-bg)}
   .ctx-sep{height:1px;background:var(--border);margin:4px 0}
+  /* Toast */
   .toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:var(--surface);padding:10px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;z-index:999;opacity:0;transform:translateY(10px);transition:opacity 0.2s,transform 0.2s;pointer-events:none}
   .toast.show{opacity:1;transform:translateY(0)}
+  /* Filter */
   .filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .filter-bar select,.filter-bar input{padding:7px 10px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none}
   .stats-bar{display:flex;gap:12px;margin-bottom:1.5rem;flex-wrap:wrap}
   .stat-chip{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;border:1px solid var(--border);background:var(--surface);color:var(--text-muted)}
-  /* Login modal (U-Nummer) */
+  /* Login modal */
   .login-modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,10,8,0.6);z-index:600;align-items:center;justify-content:center;padding:1rem}
   .login-modal-overlay.open{display:flex}
   .login-modal{background:var(--surface);border-radius:var(--radius);box-shadow:0 8px 40px rgba(0,0,0,0.2);width:100%;max-width:360px;padding:2rem;position:relative;animation:fadeUp 0.18s ease;text-align:center}
@@ -144,7 +182,7 @@
   .login-modal-btn{width:100%;padding:11px;border-radius:var(--radius-sm);border:none;background:var(--text);color:var(--surface);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:opacity 0.12s}
   .login-modal-btn:hover{opacity:0.85}
   .login-error{font-size:13px;color:var(--red-text);margin-bottom:0.75rem;min-height:20px}
-  /* Name display in header */
+  /* Name display */
   .name-display{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);font-size:13px;font-weight:500;color:var(--text)}
   .name-display span{color:var(--text-muted);font-weight:400;font-size:12px}
   .name-display .u-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--text-muted)}
@@ -173,26 +211,24 @@
   .admin-confirm-btn{flex:1;padding:10px;border-radius:var(--radius-sm);border:1px solid var(--red-border);background:var(--red-text);color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer}
   .admin-cancel-btn{padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer}
   .admin-cancel-btn:hover{background:var(--surface2)}
-  /* loading */
+  /* Loading */
   .loading-bar{height:3px;background:linear-gradient(90deg,var(--green-accent),var(--red-accent));position:fixed;top:0;left:0;right:0;z-index:9999;animation:loadpulse 1s ease-in-out infinite;display:none}
   .loading-bar.active{display:block}
   @keyframes loadpulse{0%{opacity:1}50%{opacity:0.4}100%{opacity:1}}
-  /* month panel */
+  /* Month panel */
   .month-panel{background:var(--surface);border:1px solid #C8A84B;border-radius:var(--radius);padding:1.25rem;margin-bottom:1.5rem;display:none}
   .month-panel.open{display:block}
   .month-panel h3{font-size:14px;font-weight:600;color:#7A5C00;margin-bottom:1rem}
-  .month-form{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
-  .month-form label{font-size:12px;font-weight:500;color:var(--text-muted);display:flex;flex-direction:column;gap:4px}
-  .month-form input,.month-form select{padding:7px 10px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none;width:120px}
-  .month-form select{width:140px}
   /* Activity log */
   .log-section{margin-top:2rem}
   .log-section h3{font-size:14px;font-weight:600;color:#7A5C00;margin-bottom:0.75rem}
   .log-list{display:flex;flex-direction:column;gap:4px;max-height:300px;overflow-y:auto}
-  .log-row{font-size:12px;padding:6px 10px;border-radius:var(--radius-sm);background:var(--surface2);border:1px solid var(--border);display:flex;gap:8px;align-items:baseline}
+  .log-row{font-size:12px;padding:6px 10px;border-radius:var(--radius-sm);background:var(--surface2);border:1px solid var(--border);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
   .log-time{color:var(--text-hint);font-family:'DM Mono',monospace;white-space:nowrap;font-size:11px}
   .log-msg{color:var(--text-muted)}
   .log-name{font-weight:600;color:var(--text)}
+  /* drag-select cursor */
+  body.drag-selecting{cursor:crosshair}
 </style>
 </head>
 <body>
@@ -202,27 +238,24 @@
   <div class="page-header">
     <div>
       <h1>Verfügbarkeitsplaner</h1>
-      <p>Trage ein, wann du nicht kannst oder dir Schichten wünschst. Klick auf einen Tag.</p>
+      <p>Klick auf einen Tag zum Eintragen — oder gedrückt halten / Strg+Klick für mehrere Tage.</p>
     </div>
     <div class="header-actions">
       <button class="btn" onclick="exportData()">⬇ Exportieren</button>
-      <button class="btn btn-admin" onclick="openAdminPanel('menu')">⚙️ Admin</button>
+      <button class="btn btn-admin" onclick="openAdminPanel()">⚙️ Admin</button>
     </div>
   </div>
 
-  <!-- Month navigation -->
   <div class="month-nav">
     <button class="month-nav-btn" onclick="navigateMonth(-1)">‹</button>
     <div class="month-nav-label" id="monthNavLabel">— —</div>
     <button class="month-nav-btn" onclick="navigateMonth(1)">›</button>
   </div>
 
-  <!-- Admin: Month Panel -->
+  <!-- Admin panel -->
   <div class="month-panel" id="monthPanel">
     <h3>🗑 Daten löschen</h3>
-    <div class="month-form">
-      <button class="btn btn-danger" onclick="openClearConfirm()">✕ Alle Einträge dieses Monats löschen</button>
-    </div>
+    <button class="btn btn-danger" onclick="openClearConfirm()">✕ Alle Einträge dieses Monats löschen</button>
     <div class="log-section" id="logSection" style="display:none">
       <h3>📋 Aktivitätsprotokoll</h3>
       <div class="log-list" id="logList"></div>
@@ -247,7 +280,17 @@
   <div class="legend">
     <div class="legend-item"><div class="leg-dot" style="background:var(--red-accent)"></div>Nicht verfügbar</div>
     <div class="legend-item"><div class="leg-dot" style="background:var(--green-accent)"></div>Wunschzeit</div>
-    <span style="font-size:12px;color:var(--text-hint)">Farbstreifen links = Einträge vorhanden</span>
+    <span style="font-size:12px;color:var(--text-hint)">Gedrückt halten = mehrere Tage markieren &nbsp;·&nbsp; Strg+Klick = einzeln hinzufügen</span>
+  </div>
+
+  <!-- Multi-select bar -->
+  <div class="multisel-bar" id="multiselBar">
+    <span class="multisel-count" id="multiselCount">0 Tage</span>
+    <span class="multisel-hint">ausgewählt</span>
+    <div class="multisel-actions">
+      <button class="multisel-btn apply" onclick="openMultiModal()">Eintrag für alle anlegen</button>
+      <button class="multisel-btn cancel" onclick="clearSelection()">Auswahl aufheben</button>
+    </div>
   </div>
 
   <div class="stats-bar" id="statsBar"></div>
@@ -273,26 +316,63 @@
     </div>
   </div>
   <div class="entry-list" id="entryList"></div>
-
 </div>
 
-<!-- New Entry Modal -->
+<!-- New Entry Modal (single day) -->
 <div class="modal-overlay" id="modalOverlay" onclick="overlayClick(event)">
   <div class="modal">
     <button class="modal-close" onclick="closeModal()">×</button>
     <h2 id="modalTitle">Tag wählen</h2>
+    <div class="modal-subtitle" id="modalSubtitle"></div>
+    <!-- Reason (only for unavail) -->
+    <div id="reasonSection" style="display:none">
+      <div class="modal-section-label">Grund <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-hint)">(optional)</span></div>
+      <div class="reason-wrap">
+        <div class="reason-suggestions" id="reasonSuggestions"></div>
+        <input type="text" class="reason-input" id="reasonInput" placeholder="Oder eigenen Grund eingeben...">
+      </div>
+    </div>
     <div class="modal-section-label">Zeitraum</div>
     <button class="allday-btn" id="allDayBtn" onclick="toggleAllDay()">Ganzer Tag</button>
     <div class="slot-grid" id="slotGrid"></div>
     <div class="modal-section-label">Eigene Zeit</div>
     <div class="custom-time-row">
-      <input type="text" id="customTimeInput" class="custom-time-input" placeholder='z.B. "ab 13:00" oder "Uni"' autocomplete="off" onkeydown="if(event.key==='Enter')addCustomTag()">
+      <input type="text" id="customTimeInput" class="custom-time-input" placeholder='z.B. "ab 13:00"' autocomplete="off" onkeydown="if(event.key==='Enter')addCustomTag()">
       <button class="custom-time-add" onclick="addCustomTag()">+ Hinzufügen</button>
     </div>
     <div id="customTagList" class="custom-tag-list"></div>
-    <div class="modal-section-label">Notiz (optional)</div>
-    <textarea class="note-input" id="noteInput" rows="2" placeholder="z.B. Arzttermin, Urlaub..."></textarea>
+    <div class="modal-section-label">Notiz <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-hint)">(optional)</span></div>
+    <textarea class="note-input" id="noteInput" rows="2" placeholder="z.B. Arzttermin..."></textarea>
     <button class="save-btn" onclick="saveEntry()">Speichern</button>
+  </div>
+</div>
+
+<!-- Multi-Day Entry Modal -->
+<div class="modal-overlay" id="multiModalOverlay" onclick="multiOverlayClick(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeMultiModal()">×</button>
+    <h2 id="multiModalTitle">Mehrere Tage</h2>
+    <div class="multiday-tags" id="multidayTagList"></div>
+    <!-- Reason (only for unavail) -->
+    <div id="multiReasonSection" style="display:none">
+      <div class="modal-section-label">Grund <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-hint)">(optional)</span></div>
+      <div class="reason-wrap">
+        <div class="reason-suggestions" id="multiReasonSuggestions"></div>
+        <input type="text" class="reason-input" id="multiReasonInput" placeholder="Oder eigenen Grund eingeben...">
+      </div>
+    </div>
+    <div class="modal-section-label">Zeitraum</div>
+    <button class="allday-btn" id="multiAllDayBtn" onclick="multiToggleAllDay()">Ganzer Tag</button>
+    <div class="slot-grid" id="multiSlotGrid"></div>
+    <div class="modal-section-label">Eigene Zeit</div>
+    <div class="custom-time-row">
+      <input type="text" id="multiCustomInput" class="custom-time-input" placeholder='z.B. "ab 13:00"' autocomplete="off" onkeydown="if(event.key==='Enter')multiAddCustomTag()">
+      <button class="custom-time-add" onclick="multiAddCustomTag()">+ Hinzufügen</button>
+    </div>
+    <div id="multiCustomTagList" class="custom-tag-list"></div>
+    <div class="modal-section-label">Notiz <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-hint)">(optional)</span></div>
+    <textarea class="note-input" id="multiNoteInput" rows="2" placeholder="Gilt für alle ausgewählten Tage..."></textarea>
+    <button class="save-btn" onclick="saveMultiEntry()">Für alle Tage speichern</button>
   </div>
 </div>
 
@@ -302,13 +382,21 @@
     <button class="modal-close" onclick="closeEditModal()">×</button>
     <h2 id="editModalTitle">Eintrag bearbeiten</h2>
     <div class="edit-field-label">Name</div>
-    <input type="text" class="edit-input" id="editName" placeholder="Name..." readonly style="background:var(--surface2);color:var(--text-muted)">
+    <input type="text" class="edit-input" id="editName" readonly style="background:var(--surface2);color:var(--text-muted)">
+    <!-- Edit reason -->
+    <div id="editReasonSection" style="display:none">
+      <div class="edit-field-label">Grund <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-hint)">(optional)</span></div>
+      <div class="reason-wrap">
+        <div class="reason-suggestions" id="editReasonSuggestions"></div>
+        <input type="text" class="reason-input" id="editReasonInput" placeholder="Oder eigenen Grund eingeben...">
+      </div>
+    </div>
     <div class="edit-field-label">Zeitraum</div>
     <button class="edit-allday-btn" id="editAllDayBtn" onclick="editToggleAllDay()">Ganzer Tag</button>
     <div class="edit-slot-grid" id="editSlotGrid"></div>
-    <div class="edit-field-label">Eigene Zeit oder Begriff</div>
+    <div class="edit-field-label">Eigene Zeit</div>
     <div class="edit-custom-row">
-      <input type="text" class="edit-custom-input" id="editCustomInput" placeholder='z.B. "ab 13:00" oder "Uni"' onkeydown="if(event.key==='Enter')editAddCustomTag()">
+      <input type="text" class="edit-custom-input" id="editCustomInput" placeholder='z.B. "ab 13:00"' onkeydown="if(event.key==='Enter')editAddCustomTag()">
       <button class="edit-custom-add" onclick="editAddCustomTag()">+ Hinzufügen</button>
     </div>
     <div class="edit-custom-tags" id="editCustomTags"></div>
@@ -321,7 +409,7 @@
   </div>
 </div>
 
-<!-- Password Modal (Zugang) -->
+<!-- Password Modal -->
 <div class="pw-modal-overlay open" id="pwModalOverlay">
   <div class="pw-modal">
     <h2>🔐 Zugang</h2>
@@ -332,7 +420,7 @@
   </div>
 </div>
 
-<!-- Login Modal (U-Nummer) -->
+<!-- Login Modal -->
 <div class="login-modal-overlay" id="loginModalOverlay">
   <div class="login-modal">
     <h2 id="loginModalTitle">👋 Deine U-Nummer</h2>
@@ -344,7 +432,7 @@
   </div>
 </div>
 
-<!-- Admin Modal (password) -->
+<!-- Admin PW Modal -->
 <div class="admin-modal-overlay" id="adminModalOverlay" onclick="if(event.target===this)closeAdminModal()">
   <div class="admin-modal">
     <button class="modal-close" onclick="closeAdminModal()">×</button>
@@ -353,12 +441,12 @@
     <input type="password" class="admin-input" id="adminPwInput" placeholder="Passwort..." onkeydown="if(event.key==='Enter')checkAdminPw()">
     <div class="admin-btn-row">
       <button class="admin-cancel-btn" onclick="closeAdminModal()">Abbrechen</button>
-      <button class="admin-confirm-btn" id="adminConfirmBtn" onclick="checkAdminPw()">Bestätigen</button>
+      <button class="admin-confirm-btn" onclick="checkAdminPw()">Bestätigen</button>
     </div>
   </div>
 </div>
 
-<!-- Context Menu -->
+<!-- Ctx Menu -->
 <div class="ctx-menu" id="ctxMenu">
   <div class="ctx-item" onclick="ctxEdit()">✏️ Bearbeiten</div>
   <div class="ctx-sep"></div>
@@ -367,15 +455,14 @@
 
 <div class="toast" id="toast"></div>
 
-<!-- Firebase SDK -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
 import { getDatabase, ref, set, get, remove, push }
   from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
 
-// ════════════════════════════════════════════════════════
-//  Firebase-Config
-// ════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════
+//  Config
+// ══════════════════════════════════════════════
 const firebaseConfig = {
   apiKey:            "AIzaSyDx2GIG6C1xg7nMUW4iNYzr3J2S8VWpOEY",
   authDomain:        "verfuegbarkeiten-b8f69.firebaseapp.com",
@@ -385,258 +472,342 @@ const firebaseConfig = {
   messagingSenderId: "831822786208",
   appId:             "1:831822786208:web:688fd1bbcc2e8e145963c5"
 };
-
-// ════════════════════════════════════════════════════════
-//  Admin-Passwort
-// ════════════════════════════════════════════════════════
 const ADMIN_PASSWORD = "DEIN_PASSWORT_HIER";
 
-// ════════════════════════════════════════════════════════
-//  U-Nummer → Name Mapping (Kleinbuchstaben)
-// ════════════════════════════════════════════════════════
 const U_MAP = {
-  'u90511': 'Amon',
-  'u90127': 'Michelle',
-  'u90386': 'Glenn',
-  'u90128': 'Sebastian',
-  'u90130': 'Yannik',
-  'u90126': 'Belanna',
-  'u90125': 'Anouar',
-  'u90593': 'Yuliana',
-  'u90697': 'Lara',
-  'u90196': 'Pascal',
-  'u90120': 'Mika',
-  'u90699': 'Wioletta',
-  'u90639': 'Salmi',
-  'u90698': 'Alessandro',
+  'u90511':'Amon','u90127':'Michelle','u90386':'Glenn','u90128':'Sebastian',
+  'u90130':'Yannik','u90126':'Belanna','u90125':'Anouar','u90593':'Yuliana',
+  'u90697':'Lara','u90196':'Pascal','u90120':'Mika','u90699':'Wioletta',
+  'u90639':'Salmi','u90698':'Alessandro',
 };
 const AMON_U = 'u90511';
+const REASON_SUGGESTIONS = ['Urlaub','Uni','Krank','Arzttermin','Privat'];
 
-// ════════════════════════════════════════════════════════
-//  Ab hier nichts mehr ändern
-// ════════════════════════════════════════════════════════
-
-const MONTH_LABELS = ['Januar','Februar','März','April','Mai','Juni',
-                      'Juli','August','September','Oktober','November','Dezember'];
-const SHORT_LABELS  = ['Jan','Feb','Mär','Apr','Mai','Jun',
-                       'Jul','Aug','Sep','Okt','Nov','Dez'];
+// ══════════════════════════════════════════════
+//  Constants
+// ══════════════════════════════════════════════
+const MONTH_LABELS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const SHORT_LABELS  = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const SLOTS = ['05:45 – 14:15','09:00 – 17:30','14:45 - 23:15'];
 const WDAYS = ['So','Mo','Di','Mi','Do','Fr','Sa'];
 
 const app = initializeApp(firebaseConfig);
 const db  = getDatabase(app);
 
+// ══════════════════════════════════════════════
+//  State
+// ══════════════════════════════════════════════
 let entries = [];
 let mode = 'unavail';
-let openDay = null, openMonth = 'main';
-let selSlots = new Set(), allDay = false, customTags = [];
-let editId = null, editSelSlots = new Set(), editAllDay = false, editCustomTags = [];
-let ctxTargetId = null;
-let adminAction = null;
-let isAdminUnlocked = false;
-let currentUNum = null;   // aktuell eingeloggte U-Nummer
-let currentUserName = null; // zugehöriger Name
-
 let MONTH = { year: new Date().getFullYear(), month: new Date().getMonth() + 1 };
+let currentUNum = null, currentUserName = null;
+let appUnlocked = false;
 
-// ── Helpers ──
-function monthLabel(y, m) { return `${MONTH_LABELS[m-1]} ${y}`; }
-function derivedMonth() {
-  const m = MONTH.month, y = MONTH.year;
-  const jsM = m - 1;
-  const days = new Date(y, m, 0).getDate();
-  const nextM = m === 12 ? 1 : m + 1;
-  const nextY = m === 12 ? y + 1 : y;
-  const firstDow = new Date(y, jsM, 1).getDay();
-  const offset = firstDow === 0 ? 6 : firstDow - 1;
-  const lastDow = (offset + days - 1) % 7;
-  const overflow = lastDow === 6 ? 0 : 6 - lastDow;
-  return { jsM, days, nextM, nextY, nextJs: nextM-1, nextLabel: SHORT_LABELS[nextM-1], offset, overflow };
-}
-function dbRef() { return ref(db, `entries/${MONTH.year}/${MONTH.month}`); }
-function setLoading(on) { document.getElementById('loadingBar').classList.toggle('active', on); }
+// Single-day modal
+let openDay=null, openMonth='main';
+let selSlots=new Set(), allDay=false, customTags=[], reasonVal='';
 
-// ── Month navigation ──
-function updateMonthNavLabel() {
-  document.getElementById('monthNavLabel').textContent = monthLabel(MONTH.year, MONTH.month);
-  document.title = `Verfügbarkeitsplaner — ${monthLabel(MONTH.year, MONTH.month)}`;
-}
-async function navigateMonth(dir) {
-  let m = MONTH.month + dir, y = MONTH.year;
-  if (m < 1) { m = 12; y--; }
-  if (m > 12) { m = 1; y++; }
-  MONTH = { year: y, month: m };
-  updateMonthNavLabel();
-  await loadEntries();
-}
-window.navigateMonth = navigateMonth;
+// Multi-day selection
+let selectedDays = []; // [{day, month}]
+let isDragging = false, dragStarted = false;
+let multiSelSlots=new Set(), multiAllDay=false, multiCustomTags=[], multiReasonVal='';
 
-// ── Activity Log ──
-async function writeLog(action, detail) {
-  if (!currentUserName) return;
-  const entry = {
-    ts: Date.now(),
-    name: currentUserName,
-    uNum: currentUNum,
-    action,
-    detail: detail || '',
-    month: `${MONTH.year}/${MONTH.month}`
-  };
-  try { await push(ref(db, 'activityLog'), entry); } catch(e) {}
-}
+// Edit modal
+let editId=null, editSelSlots=new Set(), editAllDay=false, editCustomTags=[];
 
-async function loadLog() {
-  try {
-    const snap = await get(ref(db, 'activityLog'));
-    if (!snap.exists()) { document.getElementById('logList').innerHTML='<div style="font-size:12px;color:var(--text-hint);padding:8px">Keine Einträge.</div>'; return; }
-    const logs = Object.values(snap.val()).sort((a,b)=>b.ts-a.ts).slice(0, 60);
-    document.getElementById('logList').innerHTML = logs.map(l => {
-      const d = new Date(l.ts);
-      const ds = d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}) + ' ' + d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+// Context menu
+let ctxTargetId=null;
+
+// ══════════════════════════════════════════════
+//  Helpers
+// ══════════════════════════════════════════════
+function monthLabel(y,m){return `${MONTH_LABELS[m-1]} ${y}`;}
+function derivedMonth(){
+  const m=MONTH.month,y=MONTH.year,jsM=m-1;
+  const days=new Date(y,m,0).getDate();
+  const nextM=m===12?1:m+1,nextY=m===12?y+1:y;
+  const firstDow=new Date(y,jsM,1).getDay();
+  const offset=firstDow===0?6:firstDow-1;
+  const lastDow=(offset+days-1)%7;
+  const overflow=lastDow===6?0:6-lastDow;
+  return{jsM,days,nextM,nextY,nextJs:nextM-1,nextLabel:SHORT_LABELS[nextM-1],offset,overflow};
+}
+function dbRef(){return ref(db,`entries/${MONTH.year}/${MONTH.month}`);}
+function setLoading(on){document.getElementById('loadingBar').classList.toggle('active',on);}
+function dayLabel(month,day){const d=derivedMonth();return month==='main'?`${day}. ${MONTH_LABELS[MONTH.month-1]}`:`${day}. ${d.nextLabel}`;}
+function slotToDate(month,day){const d=derivedMonth();return month==='main'?new Date(MONTH.year,d.jsM,day):new Date(d.nextY,d.nextJs,day);}
+function getDayEntries(month,day){return entries.filter(e=>(e.month||'main')===month&&e.day===day);}
+function isAmon(){return currentUNum===AMON_U;}
+function canEdit(entryName){return isAmon()||(currentUserName&&currentUserName.toLowerCase()===entryName.toLowerCase());}
+function canSee(entryName){return isAmon()||(currentUserName&&currentUserName.toLowerCase()===entryName.toLowerCase());}
+function uid(){return 'e'+Date.now()+'x'+Math.floor(Math.random()*99999);}
+
+// ══════════════════════════════════════════════
+//  Toast
+// ══════════════════════════════════════════════
+let toastTO;
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTO);toastTO=setTimeout(()=>t.classList.remove('show'),2800);}
+
+// ══════════════════════════════════════════════
+//  Mode
+// ══════════════════════════════════════════════
+function setMode(m){
+  mode=m;
+  document.getElementById('btnUnavail').className=m==='unavail'?'active-unavail':'';
+  document.getElementById('btnWish').className=m==='wish'?'active-wish':'';
+}
+window.setMode=setMode;
+
+// ══════════════════════════════════════════════
+//  Month navigation
+// ══════════════════════════════════════════════
+function updateMonthNavLabel(){
+  document.getElementById('monthNavLabel').textContent=monthLabel(MONTH.year,MONTH.month);
+  document.title=`Verfügbarkeitsplaner — ${monthLabel(MONTH.year,MONTH.month)}`;
+}
+async function navigateMonth(dir){
+  let m=MONTH.month+dir,y=MONTH.year;
+  if(m<1){m=12;y--;}if(m>12){m=1;y++;}
+  MONTH={year:y,month:m};clearSelection();updateMonthNavLabel();await loadEntries();
+}
+window.navigateMonth=navigateMonth;
+
+// ══════════════════════════════════════════════
+//  Activity log
+// ══════════════════════════════════════════════
+async function writeLog(action,detail){
+  if(!currentUserName)return;
+  try{await push(ref(db,'activityLog'),{ts:Date.now(),name:currentUserName,uNum:currentUNum,action,detail:detail||'',month:`${MONTH.year}/${MONTH.month}`});}catch(e){}
+}
+async function loadLog(){
+  try{
+    const snap=await get(ref(db,'activityLog'));
+    if(!snap.exists()){document.getElementById('logList').innerHTML='<div style="font-size:12px;color:var(--text-hint);padding:8px">Keine Einträge.</div>';return;}
+    const logs=Object.values(snap.val()).sort((a,b)=>b.ts-a.ts).slice(0,80);
+    document.getElementById('logList').innerHTML=logs.map(l=>{
+      const d=new Date(l.ts);
+      const ds=d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
       return `<div class="log-row"><span class="log-time">${ds}</span><span class="log-name">${l.name}</span><span class="log-msg">${l.action}${l.detail?' — '+l.detail:''}</span></div>`;
     }).join('');
-  } catch(e) { document.getElementById('logList').innerHTML='<div style="font-size:12px;color:var(--text-hint);padding:8px">Fehler beim Laden.</div>'; }
+  }catch(e){document.getElementById('logList').innerHTML='<div style="font-size:12px;color:var(--text-hint);padding:8px">Fehler beim Laden.</div>';}
 }
 
-// ── Load entries ──
-async function loadEntries() {
+// ══════════════════════════════════════════════
+//  Firebase CRUD
+// ══════════════════════════════════════════════
+async function loadEntries(){
   setLoading(true);
-  try {
-    const snap = await get(dbRef());
-    entries = snap.exists() ? Object.values(snap.val()).map(e=>({...e,id:String(e.id)})) : [];
-  } catch(e) { entries = []; showToast('⚠️ Firebase nicht verbunden'); }
+  try{const snap=await get(dbRef());entries=snap.exists()?Object.values(snap.val()).map(e=>({...e,id:String(e.id)})):[];}
+  catch(e){entries=[];showToast('⚠️ Firebase nicht verbunden');}
+  setLoading(false);buildCal();renderEntries();updateStats();
+}
+async function persistEntry(entry){
+  try{await set(ref(db,`entries/${MONTH.year}/${MONTH.month}/${entry.id}`),entry);}
+  catch(e){showToast('⚠️ Speichern fehlgeschlagen');}
+}
+async function deleteEntryFromDb(id){
+  try{await remove(ref(db,`entries/${MONTH.year}/${MONTH.month}/${String(id)}`));}
+  catch(e){showToast('⚠️ Löschen fehlgeschlagen');}
+}
+async function clearAllFromDb(){
+  setLoading(true);
+  try{await remove(dbRef());entries=[];buildCal();renderEntries();updateStats();showToast('Alle Einträge gelöscht.');await writeLog('Alle Einträge gelöscht',monthLabel(MONTH.year,MONTH.month));}
+  catch(e){showToast('⚠️ Fehler beim Löschen');}
   setLoading(false);
-  buildCal(); renderEntries(); updateStats();
 }
-
-async function persistEntry(entry) {
+async function rewriteAllToDb(){
   setLoading(true);
-  try { await set(ref(db, `entries/${MONTH.year}/${MONTH.month}/${entry.id}`), entry); }
-  catch(e) { showToast('⚠️ Speichern fehlgeschlagen'); }
-  setLoading(false);
-}
-
-async function deleteEntryFromDb(id) {
-  try { await remove(ref(db, `entries/${MONTH.year}/${MONTH.month}/${String(id)}`)); }
-  catch(e) { showToast('⚠️ Löschen fehlgeschlagen'); }
-}
-
-async function clearAllFromDb() {
-  setLoading(true);
-  try {
-    await remove(dbRef());
-    entries = []; buildCal(); renderEntries(); updateStats();
-    showToast('Alle Einträge gelöscht.');
-    await writeLog('Alle Einträge gelöscht', monthLabel(MONTH.year, MONTH.month));
-  } catch(e) { showToast('⚠️ Fehler beim Löschen'); }
+  try{await remove(dbRef());for(const e of entries)await set(ref(db,`entries/${MONTH.year}/${MONTH.month}/${e.id}`),e);}
+  catch(e){showToast('⚠️ Fehler beim Speichern');}
   setLoading(false);
 }
 
-function consolidateEntries() {
-  const map = new Map();
-  entries.forEach(e => {
-    const m = e.month || 'main';
-    const key = e.name.toLowerCase()+'|'+m+'|'+e.day+'|'+e.type;
-    if (!map.has(key)) { map.set(key, {...e, month:m, slots:[...e.slots]}); }
-    else {
-      const master = map.get(key);
-      if (e.allDay) { master.allDay=true; master.slots=[]; }
-      else if (!master.allDay) { e.slots.forEach(s=>{if(!master.slots.includes(s))master.slots.push(s);}); }
-      if (!master.note && e.note) master.note = e.note;
-    }
+// ══════════════════════════════════════════════
+//  Multi-day selection
+// ══════════════════════════════════════════════
+function dayKey(day,month){return `${month}|${day}`;}
+function isSelected(day,month){return selectedDays.some(d=>d.day===day&&d.month===month);}
+
+function toggleDaySelect(day,month){
+  if(isSelected(day,month)){selectedDays=selectedDays.filter(d=>!(d.day===day&&d.month===month));}
+  else{selectedDays.push({day,month});}
+  updateSelectionUI();
+}
+function addDayToSelect(day,month){
+  if(!isSelected(day,month))selectedDays.push({day,month});
+  updateSelectionUI();
+}
+function clearSelection(){
+  selectedDays=[];updateSelectionUI();
+  document.querySelectorAll('.day-cell.selected-day').forEach(c=>c.classList.remove('selected-day'));
+  document.querySelectorAll('.day-cell.drag-hover').forEach(c=>c.classList.remove('drag-hover'));
+}
+function updateSelectionUI(){
+  const bar=document.getElementById('multiselBar');
+  const count=selectedDays.length;
+  document.getElementById('multiselCount').textContent=`${count} Tag${count!==1?'e':''}`;
+  bar.classList.toggle('visible',count>1);
+  // update cell highlighting
+  document.querySelectorAll('.day-cell[data-day]').forEach(cell=>{
+    const d=parseInt(cell.dataset.day),m=cell.dataset.month;
+    cell.classList.toggle('selected-day',isSelected(d,m));
   });
-  entries = Array.from(map.values());
+}
+window.clearSelection=clearSelection;
+
+// ── Drag-to-select ──
+let dragCells=new Set();
+
+function onCellMouseDown(e,day,month,cell){
+  if(e.button!==0)return;
+  // Strg/Cmd: toggle
+  if(e.ctrlKey||e.metaKey){e.preventDefault();toggleDaySelect(day,month);return;}
+  // Start potential drag
+  isDragging=false;dragStarted=false;dragCells=new Set();dragCells.add(dayKey(day,month));
+  cell.classList.add('drag-hover');
+  document.body.classList.add('drag-selecting');
+  const onMove=()=>{isDragging=true;};
+  const onUp=(ev)=>{
+    document.removeEventListener('mousemove',onMove);
+    document.removeEventListener('mouseup',onUp);
+    document.body.classList.remove('drag-selecting');
+    document.querySelectorAll('.day-cell.drag-hover').forEach(c=>c.classList.remove('drag-hover'));
+    if(isDragging&&dragCells.size>1){
+      dragCells.forEach(key=>{const[m,d]=key.split('|');addDayToSelect(parseInt(d),m);});
+    } else {
+      // single click
+      if(!isSelected(day,month)){
+        clearSelection();
+        openModal(day,month);
+      } else {
+        toggleDaySelect(day,month);
+      }
+    }
+    isDragging=false;dragCells=new Set();
+  };
+  document.addEventListener('mousemove',onMove);
+  document.addEventListener('mouseup',onUp);
 }
 
-// ── Toast ──
-let toastTO;
-function showToast(msg) {
-  const t = document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
-  clearTimeout(toastTO); toastTO = setTimeout(()=>t.classList.remove('show'), 2800);
+function onCellMouseEnter(e,day,month,cell){
+  if(!document.body.classList.contains('drag-selecting'))return;
+  dragCells.add(dayKey(day,month));
+  cell.classList.add('drag-hover');
 }
 
-// ── Mode ──
-function setMode(m) {
-  mode=m;
-  document.getElementById('btnUnavail').className = m==='unavail'?'active-unavail':'';
-  document.getElementById('btnWish').className    = m==='wish'?'active-wish':'';
-}
-window.setMode = setMode;
-
-// ── Calendar ──
-function slotToDate(month, day) {
-  const d = derivedMonth();
-  return month==='main' ? new Date(MONTH.year, d.jsM, day) : new Date(d.nextY, d.nextJs, day);
-}
-function getDayEntries(month, day) { return entries.filter(e=>(e.month||'main')===month&&e.day===day); }
-function dayLabel(month, day) {
-  const d = derivedMonth();
-  return month==='main' ? `${day}. ${MONTH_LABELS[MONTH.month-1]}` : `${day}. ${d.nextLabel}`;
-}
-
-function buildCal() {
-  const d = derivedMonth();
-  const grid = document.getElementById('calGrid'); grid.innerHTML='';
-  const today = new Date();
-  for (let i=0;i<d.offset;i++){const e=document.createElement('div');e.className='day-cell empty';grid.appendChild(e);}
-  for (let day=1;day<=d.days;day++) {
+// ══════════════════════════════════════════════
+//  Calendar build
+// ══════════════════════════════════════════════
+function buildCal(){
+  const d=derivedMonth();
+  const grid=document.getElementById('calGrid');grid.innerHTML='';
+  const today=new Date();
+  for(let i=0;i<d.offset;i++){const e=document.createElement('div');e.className='day-cell empty';grid.appendChild(e);}
+  for(let day=1;day<=d.days;day++){
     const dow=(d.offset+day-1)%7;
-    const isTodayCell=today.getFullYear()===MONTH.year&&today.getMonth()===d.jsM&&today.getDate()===day;
-    buildDayCell(grid,'main',day,dow,dow>=5,isTodayCell,false,d);
+    const isToday=today.getFullYear()===MONTH.year&&today.getMonth()===d.jsM&&today.getDate()===day;
+    buildDayCell(grid,'main',day,dow,dow>=5,isToday,false,d);
   }
-  for (let i=0;i<d.overflow;i++) {
-    const day=i+1, dow=(d.offset+d.days+i)%7;
-    const isTodayCell=today.getFullYear()===d.nextY&&today.getMonth()===d.nextJs&&today.getDate()===day;
-    buildDayCell(grid,'overflow',day,dow,dow>=5,isTodayCell,true,d);
+  for(let i=0;i<d.overflow;i++){
+    const day=i+1,dow=(d.offset+d.days+i)%7;
+    const isToday=today.getFullYear()===d.nextY&&today.getMonth()===d.nextJs&&today.getDate()===day;
+    buildDayCell(grid,'overflow',day,dow,dow>=5,isToday,true,d);
   }
+  updateSelectionUI();
 }
 
-function buildDayCell(grid, month, day, dow, isWE, isTodayCell, isOverflow, d) {
+function buildDayCell(grid,month,day,dow,isWE,isTodayCell,isOverflow,d){
   const cell=document.createElement('div');
-  cell.className='day-cell'+(isWE?' weekend':'')+(isTodayCell?' today':'')+(isOverflow?' overflow-month':'');
+  let cls='day-cell'+(isWE?' weekend':'')+(isTodayCell?' today':'')+(isOverflow?' overflow-month':'');
+  if(isSelected(day,month))cls+=' selected-day';
+  cell.className=cls;
+  cell.dataset.day=day;cell.dataset.month=month;
+
   const dayEnts=getDayEntries(month,day);
   const visibleEnts=dayEnts.filter(e=>canSee(e.name));
-  const hasU=visibleEnts.some(e=>e.type==='unavail'), hasW=visibleEnts.some(e=>e.type==='wish');
-  if (hasU||hasW){const ind=document.createElement('div');ind.className='day-indicator '+(hasU&&hasW?'ind-both':hasU?'ind-u':'ind-w');cell.appendChild(ind);}
+  const hasU=visibleEnts.some(e=>e.type==='unavail'),hasW=visibleEnts.some(e=>e.type==='wish');
+  if(hasU||hasW){const ind=document.createElement('div');ind.className='day-indicator '+(hasU&&hasW?'ind-both':hasU?'ind-u':'ind-w');cell.appendChild(ind);}
+
   const numEl=document.createElement('div');numEl.className='day-num';
   numEl.textContent=isOverflow?`${day} ${d.nextLabel}`:day;cell.appendChild(numEl);
+
   const pills=document.createElement('div');pills.className='day-pill-list';
   visibleEnts.slice(0,3).forEach(e=>{
     const p=document.createElement('div');p.className='day-pill '+(e.type==='unavail'?'pill-u':'pill-w');
-    p.textContent=e.name.split(' ')[0]+(e.allDay?' (ganzt.)':'');
-    p.title=e.name+': '+(e.allDay?'Ganzer Tag':e.slots.join(', '))+(e.note?' — '+e.note:'');
-    p.style.cursor=canEdit(e.name)?'pointer':'default';
-    p.addEventListener('contextmenu',ev=>{ev.stopPropagation();if(canEdit(e.name))showCtxMenu(ev,e.id);else ev.preventDefault();});
-    p.addEventListener('click',ev=>{ev.stopPropagation();if(canEdit(e.name))openEditModal(e.id);});
+    const reasonTxt=e.reason?` · ${e.reason}`:'';
+    p.textContent=e.name.split(' ')[0]+(e.allDay?' (ganzt.)':'')+reasonTxt;
+    p.title=e.name+': '+(e.allDay?'Ganzer Tag':e.slots.join(', '))+(e.reason?' — Grund: '+e.reason:'')+(e.note?' — '+e.note:'');
+    p.style.pointerEvents='auto';
+    if(canEdit(e.name)){
+      p.addEventListener('contextmenu',ev=>{ev.stopPropagation();ev.preventDefault();showCtxMenu(ev,e.id);});
+      p.addEventListener('click',ev=>{ev.stopPropagation();openEditModal(e.id);});
+      p.style.cursor='pointer';
+    }
     pills.appendChild(p);
   });
-  if (visibleEnts.length>3){const more=document.createElement('div');more.className='day-pill';more.style.color='var(--text-muted)';more.style.background='var(--surface2)';more.textContent='+'+(visibleEnts.length-3)+' weitere';pills.appendChild(more);}
-  cell.appendChild(pills);cell.onclick=()=>openModal(day,month);grid.appendChild(cell);
+  if(visibleEnts.length>3){const more=document.createElement('div');more.className='day-pill';more.style.color='var(--text-muted)';more.style.background='var(--surface2)';more.textContent='+'+(visibleEnts.length-3)+' weitere';pills.appendChild(more);}
+  cell.appendChild(pills);
+
+  // Events
+  cell.addEventListener('mousedown',e=>onCellMouseDown(e,day,month,cell));
+  cell.addEventListener('mouseenter',e=>onCellMouseEnter(e,day,month,cell));
+  cell.addEventListener('contextmenu',e=>{e.preventDefault();});
+
+  grid.appendChild(cell);
 }
 
-function updateStats() {
+function updateStats(){
   const bar=document.getElementById('statsBar');
   const total=entries.length,u=entries.filter(e=>e.type==='unavail').length,w=entries.filter(e=>e.type==='wish').length;
   const names=[...new Set(entries.map(e=>e.name))];
   bar.innerHTML=`<div class="stat-chip">${total} Einträge</div><div class="stat-chip" style="background:var(--red-bg);color:var(--red-text);border-color:var(--red-border)">${u} Nicht verfügbar</div><div class="stat-chip" style="background:var(--green-bg);color:var(--green-text);border-color:var(--green-border)">${w} Wünsche</div><div class="stat-chip">${names.length} Person${names.length!==1?'en':''}</div>`;
 }
 
-// ── Permissions ──
-function isAmon() { return currentUNum === AMON_U; }
-function canEdit(entryName) { return isAmon() || (currentUserName && currentUserName.toLowerCase() === entryName.toLowerCase()); }
-function canSee(entryName) { return isAmon() || (currentUserName && currentUserName.toLowerCase() === entryName.toLowerCase()); }
+// ══════════════════════════════════════════════
+//  Reason helpers
+// ══════════════════════════════════════════════
+function buildReasonSuggestions(containerId,inputId,stateVar,setter){
+  const c=document.getElementById(containerId);
+  c.innerHTML=REASON_SUGGESTIONS.map(r=>`<button class="reason-chip${stateVar===r?' selected':''}" onclick="${setter}('${r}')">${r}</button>`).join('');
+}
+function setReason(r){
+  reasonVal=(reasonVal===r)?'':r;
+  document.getElementById('reasonInput').value=reasonVal===''?'':reasonVal;
+  buildReasonSuggestions('reasonSuggestions','reasonInput',reasonVal,'setReason');
+}
+function setMultiReason(r){
+  multiReasonVal=(multiReasonVal===r)?'':r;
+  document.getElementById('multiReasonInput').value=multiReasonVal===''?'':multiReasonVal;
+  buildReasonSuggestions('multiReasonSuggestions','multiReasonInput',multiReasonVal,'setMultiReason');
+}
+function setEditReason(r){
+  document.getElementById('editReasonInput').value=r;
+  document.querySelectorAll('#editReasonSuggestions .reason-chip').forEach(c=>{c.classList.toggle('selected',c.textContent===r);});
+}
+window.setReason=setReason;window.setMultiReason=setMultiReason;window.setEditReason=setEditReason;
 
-// ── New Entry Modal ──
-function openModal(day, month) {
-  if (!currentUserName) { openLoginModal(false); return; }
-  month=month||'main'; openDay=day; openMonth=month; selSlots=new Set(); allDay=false; customTags=[];
-  document.getElementById('noteInput').value=''; document.getElementById('customTimeInput').value='';
+// ══════════════════════════════════════════════
+//  Single-day modal
+// ══════════════════════════════════════════════
+function openModal(day,month){
+  if(!currentUserName){openLoginModal(false);return;}
+  if(selectedDays.length>1){openMultiModal();return;}
+  month=month||'main';openDay=day;openMonth=month;
+  selSlots=new Set();allDay=false;customTags=[];reasonVal='';
+  document.getElementById('noteInput').value='';
+  document.getElementById('customTimeInput').value='';
+  document.getElementById('reasonInput').value='';
   renderCustomTags();
   const dow=slotToDate(month,day).getDay();
   document.getElementById('modalTitle').textContent=`${WDAYS[dow]}, ${dayLabel(month,day)} ${MONTH.year}`;
-  updateAllDayBtn(); renderSlots(); document.getElementById('modalOverlay').classList.add('open');
+  document.getElementById('modalSubtitle').textContent='';
+  const isUnavail=mode==='unavail';
+  document.getElementById('reasonSection').style.display=isUnavail?'block':'none';
+  if(isUnavail)buildReasonSuggestions('reasonSuggestions','reasonInput',reasonVal,'setReason');
+  updateAllDayBtn();renderSlots();
+  document.getElementById('modalOverlay').classList.add('open');
 }
-window.openModal = openModal;
+window.openModal=openModal;
 function closeModal(){document.getElementById('modalOverlay').classList.remove('open');}
 window.closeModal=closeModal;
 function overlayClick(e){if(e.target===document.getElementById('modalOverlay'))closeModal();}
@@ -654,176 +825,106 @@ function removeCustomTag(i){customTags.splice(i,1);renderCustomTags();}
 window.removeCustomTag=removeCustomTag;
 function renderCustomTags(){const list=document.getElementById('customTagList'),cls=mode==='unavail'?'tag-u':'tag-w';list.innerHTML=customTags.map((t,i)=>`<span class="custom-tag ${cls}">${t}<button class="custom-tag-del" onclick="removeCustomTag(${i})">×</button></span>`).join('');}
 
-async function saveEntry() {
+async function saveEntry(){
   if(!currentUserName){alert('Bitte zuerst einloggen!');return;}
   if(!allDay&&selSlots.size===0&&customTags.length===0){alert('Bitte einen Zeitslot oder "Ganzer Tag" auswählen!');return;}
-  const name = currentUserName;
+  const name=currentUserName;
+  const reason=(document.getElementById('reasonInput').value.trim())||reasonVal||'';
   const note=document.getElementById('noteInput').value.trim();
   const newSlots=allDay?[]:[...Array.from(selSlots),...customTags];
   const existing=entries.find(e=>(e.month||'main')===openMonth&&e.day===openDay&&e.type===mode&&e.name.toLowerCase()===name.toLowerCase());
   if(existing){
     if(allDay){existing.allDay=true;existing.slots=[];}
     else{newSlots.forEach(s=>{if(!existing.slots.includes(s))existing.slots.push(s);});}
+    if(reason)existing.reason=reason;
     if(note&&!existing.note)existing.note=note;
     await persistEntry(existing);
-    await writeLog('Eintrag ergänzt', `${dayLabel(openMonth,openDay)} — ${mode==='unavail'?'Nicht verfügbar':'Wunsch'}`);
+    await writeLog('Eintrag ergänzt',`${dayLabel(openMonth,openDay)} — ${mode==='unavail'?'Nicht verfügbar':'Wunsch'}${reason?' ('+reason+')':''}`);
     showToast('Eintrag ergänzt!');
-  } else {
-    const entry={id:'e'+Date.now()+'x'+Math.floor(Math.random()*9999),month:openMonth,day:openDay,type:mode,name,allDay,slots:newSlots,note};
-    entries.push(entry); await persistEntry(entry);
-    await writeLog('Eintrag gespeichert', `${dayLabel(openMonth,openDay)} — ${mode==='unavail'?'Nicht verfügbar':'Wunsch'}`);
+  }else{
+    const entry={id:uid(),month:openMonth,day:openDay,type:mode,name,allDay,slots:newSlots,reason,note};
+    entries.push(entry);await persistEntry(entry);
+    await writeLog('Eintrag gespeichert',`${dayLabel(openMonth,openDay)} — ${mode==='unavail'?'Nicht verfügbar':'Wunsch'}${reason?' ('+reason+')':''}`);
     showToast('Eintrag gespeichert!');
   }
-  buildCal(); renderEntries(); updateStats(); closeModal();
+  buildCal();renderEntries();updateStats();closeModal();
 }
 window.saveEntry=saveEntry;
 
-// ── Export ──
-async function exportData() {
-  setLoading(true);
-  try {
-    const snap = await get(dbRef());
-    const data = snap.exists() ? Object.values(snap.val()) : [];
-    const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `verfuegbarkeit_${MONTH_LABELS[MONTH.month-1]}${MONTH.year}.json`;
-    a.click();
-    showToast(`${data.length} Einträge exportiert!`);
-  } catch(e) { showToast('⚠️ Export fehlgeschlagen'); }
-  setLoading(false);
-}
-window.exportData = exportData;
-
-// ── Access password ──
-const PW_STORAGE_KEY = 'verfuegbarkeit_auth';
-let appUnlocked = false;
-
-async function checkAccessPw() {
-  const input = document.getElementById('pwModalInput').value.trim();
-  if (!input) return;
-  try {
-    const snap = await get(ref(db, 'config/password'));
-    const correctPw = snap.exists() ? snap.val() : null;
-    if (!correctPw) { unlockApp(); return; }
-    if (input === correctPw) {
-      sessionStorage.setItem(PW_STORAGE_KEY, '1');
-      unlockApp();
-    } else {
-      document.getElementById('pwError').style.display = 'block';
-      document.getElementById('pwModalInput').style.borderColor = 'var(--red-accent)';
-      document.getElementById('pwModalInput').value = '';
-      setTimeout(() => { document.getElementById('pwModalInput').style.borderColor = ''; }, 1500);
-    }
-  } catch(e) { unlockApp(); }
-}
-window.checkAccessPw = checkAccessPw;
-
-function unlockApp() {
-  appUnlocked = true;
-  document.getElementById('pwModalOverlay').classList.remove('open');
-  const saved = loadSavedLogin();
-  if (!saved) openLoginModal(false);
-  else { buildCal(); renderEntries(); updateStats(); }
-}
-
-// ── U-Nummer Login ──
-const LOGIN_STORAGE_KEY = 'verfuegbarkeit_unum';
-
-function openLoginModal(isChange=false) {
-  document.getElementById('loginModalTitle').textContent = isChange ? '✏️ U-Nummer ändern' : '👋 Deine U-Nummer';
-  document.getElementById('loginModalDesc').textContent = isChange
-    ? 'Neue U-Nummer eingeben. Deine bisherigen Einträge bleiben gespeichert.'
-    : 'Gib deine U-Nummer ein, um Einträge zu machen.';
-  document.getElementById('loginModalInput').value = isChange && currentUNum ? currentUNum : '';
-  document.getElementById('loginError').textContent = '';
-  document.getElementById('loginModalOverlay').classList.add('open');
-  setTimeout(() => document.getElementById('loginModalInput').focus(), 100);
-}
-window.openLoginModal = openLoginModal;
-
-function confirmLogin() {
-  const val = document.getElementById('loginModalInput').value.trim().toLowerCase();
-  if (!val) { document.getElementById('loginError').textContent = 'Bitte U-Nummer eingeben.'; return; }
-  const name = U_MAP[val];
-  if (!name) {
-    document.getElementById('loginError').textContent = `❌ U-Nummer "${val}" nicht gefunden. Bitte wende dich an Amon.`;
-    document.getElementById('loginModalInput').style.borderColor = 'var(--red-accent)';
-    setTimeout(() => { document.getElementById('loginModalInput').style.borderColor = ''; }, 1500);
-    return;
-  }
-  currentUNum = val;
-  currentUserName = name;
-  localStorage.setItem(LOGIN_STORAGE_KEY, val);
-  document.getElementById('nameInput').value = name;
-  document.getElementById('nameDisplay').textContent = name;
-  document.getElementById('uNumDisplay').textContent = `(${val})`;
-  document.getElementById('loginModalOverlay').classList.remove('open');
-  document.getElementById('loginError').textContent = '';
-  buildCal(); renderEntries(); updateStats();
-  showToast(`Eingeloggt als ${name}`);
-}
-window.confirmLogin = confirmLogin;
-
-function loadSavedLogin() {
-  const saved = localStorage.getItem(LOGIN_STORAGE_KEY);
-  if (saved && U_MAP[saved]) {
-    currentUNum = saved;
-    currentUserName = U_MAP[saved];
-    document.getElementById('nameInput').value = currentUserName;
-    document.getElementById('nameDisplay').textContent = currentUserName;
-    document.getElementById('uNumDisplay').textContent = `(${saved})`;
-    return true;
-  }
-  return false;
-}
-
-// ── Entries list ──
-function renderEntries(){
-  const list=document.getElementById('entryList');
-  const ft=document.getElementById('filterType').value;
-  const fn=document.getElementById('filterName').value.toLowerCase();
-  let filtered=entries.filter(e=>{
-    if(!canSee(e.name)) return false;
-    if(ft && e.type!==ft) return false;
-    if(fn && !e.name.toLowerCase().includes(fn)) return false;
-    return true;
-  });
-  filtered.sort((a,b)=>{
-    const mo=m=>m==='main'?0:1;
-    return mo(a.month||'main')-mo(b.month||'main')||a.day-b.day||a.name.localeCompare(b.name);
-  });
-  if(!filtered.length){
-    list.innerHTML='<div class="empty-state">Noch keine Einträge — klick auf einen Tag im Kalender!</div>';
-    return;
-  }
-  list.innerHTML=filtered.map(e=>{
-    const m=e.month||'main';
-    const dow=slotToDate(m,e.day).getDay();
-    const timeLabel=e.allDay?'Ganzer Tag':e.slots.join(', ');
-    const badge=e.type==='unavail'
-      ?'<span class="entry-badge badge-u">🚫 Nicht verfügbar</span>'
-      :'<span class="entry-badge badge-w">✨ Wunsch</span>';
-    const noteHtml=e.note?`<span class="entry-note">"${e.note}"</span>`:'';
-    const editable=canEdit(e.name);
-    const hint=editable?'<span class="entry-edit-hint">✏️</span>':'<span class="entry-edit-hint" style="opacity:0.35">🔒</span>';
-    const rowStyle=editable?'':'cursor:default;opacity:0.85;';
-    const safeId=String(e.id).replace(/"/g,'');
-    const safeName=e.name.replace(/"/g,'&quot;');
-    return `<div class="entry-row" data-id="${safeId}" data-name="${safeName}" style="${rowStyle}">`
-      +`${badge}<span class="entry-name">${e.name}</span>`
-      +`<span class="entry-detail">${WDAYS[dow]}, ${dayLabel(m,e.day)} — ${timeLabel}</span>`
-      +`${noteHtml}${hint}</div>`;
+// ══════════════════════════════════════════════
+//  Multi-day modal
+// ══════════════════════════════════════════════
+function openMultiModal(){
+  if(!currentUserName){openLoginModal(false);return;}
+  if(selectedDays.length===0)return;
+  multiSelSlots=new Set();multiAllDay=false;multiCustomTags=[];multiReasonVal='';
+  document.getElementById('multiNoteInput').value='';
+  document.getElementById('multiCustomInput').value='';
+  document.getElementById('multiReasonInput').value='';
+  const isUnavail=mode==='unavail';
+  document.getElementById('multiReasonSection').style.display=isUnavail?'block':'none';
+  if(isUnavail)buildReasonSuggestions('multiReasonSuggestions','multiReasonInput',multiReasonVal,'setMultiReason');
+  document.getElementById('multiModalTitle').textContent=`${selectedDays.length} Tage auf einmal`;
+  // show day tags
+  const sorted=[...selectedDays].sort((a,b)=>{const ma=a.month==='main'?0:1,mb=b.month==='main'?0:1;return ma-mb||a.day-b.day;});
+  document.getElementById('multidayTagList').innerHTML=sorted.map(({day,month})=>{
+    const dow=slotToDate(month,day).getDay();
+    return `<span class="multiday-tag">${WDAYS[dow]}, ${dayLabel(month,day)}</span>`;
   }).join('');
-  list.querySelectorAll('.entry-row').forEach(row=>{
-    const id=row.dataset.id, name=row.dataset.name;
-    row.addEventListener('click', ()=>{ if(canEdit(name)) openEditModal(id); });
-    row.addEventListener('contextmenu', ev=>{ ev.preventDefault(); if(canEdit(name)) showCtxMenu(ev, id); });
-  });
+  multiUpdateAllDayBtn();multiRenderSlots();multiRenderCustomTags();
+  document.getElementById('multiModalOverlay').classList.add('open');
 }
-window.renderEntries = renderEntries;
+window.openMultiModal=openMultiModal;
+function closeMultiModal(){document.getElementById('multiModalOverlay').classList.remove('open');}
+window.closeMultiModal=closeMultiModal;
+function multiOverlayClick(e){if(e.target===document.getElementById('multiModalOverlay'))closeMultiModal();}
+window.multiOverlayClick=multiOverlayClick;
+function multiToggleAllDay(){multiAllDay=!multiAllDay;if(multiAllDay)multiSelSlots.clear();multiUpdateAllDayBtn();multiRenderSlots();}
+window.multiToggleAllDay=multiToggleAllDay;
+function multiUpdateAllDayBtn(){const btn=document.getElementById('multiAllDayBtn');btn.className='allday-btn'+(multiAllDay?(mode==='unavail'?' sel-u':' sel-w'):'');btn.textContent=multiAllDay?'✓ Ganzer Tag':'Ganzer Tag';}
+function multiRenderSlots(){
+  const grid=document.getElementById('multiSlotGrid');grid.innerHTML='';
+  SLOTS.forEach(s=>{const btn=document.createElement('button');btn.className='slot-btn'+(multiSelSlots.has(s)?(mode==='unavail'?' sel-u':' sel-w'):'');btn.textContent=s+' Uhr';btn.onclick=()=>{multiAllDay=false;multiUpdateAllDayBtn();multiSelSlots.has(s)?multiSelSlots.delete(s):multiSelSlots.add(s);multiRenderSlots();};grid.appendChild(btn);});
+}
+function multiAddCustomTag(){const input=document.getElementById('multiCustomInput'),val=input.value.trim();if(!val)return;if(!multiCustomTags.includes(val))multiCustomTags.push(val);input.value='';multiAllDay=false;multiUpdateAllDayBtn();multiRenderSlots();multiRenderCustomTags();input.focus();}
+window.multiAddCustomTag=multiAddCustomTag;
+function multiRemoveCustomTag(i){multiCustomTags.splice(i,1);multiRenderCustomTags();}
+window.multiRemoveCustomTag=multiRemoveCustomTag;
+function multiRenderCustomTags(){const list=document.getElementById('multiCustomTagList'),cls=mode==='unavail'?'tag-u':'tag-w';list.innerHTML=multiCustomTags.map((t,i)=>`<span class="custom-tag ${cls}">${t}<button class="custom-tag-del" onclick="multiRemoveCustomTag(${i})">×</button></span>`).join('');}
 
-// ── Edit Modal ──
+async function saveMultiEntry(){
+  if(!currentUserName){alert('Bitte zuerst einloggen!');return;}
+  if(!multiAllDay&&multiSelSlots.size===0&&multiCustomTags.length===0){alert('Bitte einen Zeitslot oder "Ganzer Tag" auswählen!');return;}
+  const name=currentUserName;
+  const reason=(document.getElementById('multiReasonInput').value.trim())||multiReasonVal||'';
+  const note=document.getElementById('multiNoteInput').value.trim();
+  const newSlots=multiAllDay?[]:[...Array.from(multiSelSlots),...multiCustomTags];
+  setLoading(true);
+  let saved=0;
+  for(const {day,month} of selectedDays){
+    const existing=entries.find(e=>(e.month||'main')===month&&e.day===day&&e.type===mode&&e.name.toLowerCase()===name.toLowerCase());
+    if(existing){
+      if(multiAllDay){existing.allDay=true;existing.slots=[];}
+      else{newSlots.forEach(s=>{if(!existing.slots.includes(s))existing.slots.push(s);});}
+      if(reason)existing.reason=reason;
+      if(note&&!existing.note)existing.note=note;
+      await persistEntry(existing);
+    }else{
+      const entry={id:uid(),month,day,type:mode,name,allDay:multiAllDay,slots:newSlots,reason,note};
+      entries.push(entry);await persistEntry(entry);
+    }
+    saved++;
+  }
+  setLoading(false);
+  await writeLog(`${saved} Tage eingetragen`,`${mode==='unavail'?'Nicht verfügbar':'Wunsch'}${reason?' ('+reason+')':''}`);
+  showToast(`${saved} Tage gespeichert!`);
+  clearSelection();buildCal();renderEntries();updateStats();closeMultiModal();
+}
+window.saveMultiEntry=saveMultiEntry;
+
+// ══════════════════════════════════════════════
+//  Edit modal
+// ══════════════════════════════════════════════
 function openEditModal(id){
   id=String(id);
   const entry=entries.find(e=>String(e.id)===id);if(!entry)return;
@@ -836,6 +937,13 @@ function openEditModal(id){
   document.getElementById('editName').value=entry.name;
   document.getElementById('editNote').value=entry.note||'';
   document.getElementById('editCustomInput').value='';
+  const isUnavail=entry.type==='unavail';
+  document.getElementById('editReasonSection').style.display=isUnavail?'block':'none';
+  if(isUnavail){
+    document.getElementById('editReasonInput').value=entry.reason||'';
+    const r=entry.reason||'';
+    document.getElementById('editReasonSuggestions').innerHTML=REASON_SUGGESTIONS.map(s=>`<button class="reason-chip${r===s?' selected':''}" onclick="setEditReason('${s}')">${s}</button>`).join('');
+  }
   updateEditAllDayBtn(entry.type);renderEditSlots(entry.type);renderEditCustomTags(entry.type);
   document.getElementById('editModalOverlay').classList.add('open');
 }
@@ -844,7 +952,7 @@ function closeEditModal(){document.getElementById('editModalOverlay').classList.
 window.closeEditModal=closeEditModal;
 function editOverlayClick(e){if(e.target===document.getElementById('editModalOverlay'))closeEditModal();}
 window.editOverlayClick=editOverlayClick;
-function getEditType(){const entry=entries.find(e=>e.id===editId);return entry?entry.type:'unavail';}
+function getEditType(){const e=entries.find(e=>e.id===editId);return e?e.type:'unavail';}
 function editToggleAllDay(){editAllDay=!editAllDay;if(editAllDay)editSelSlots.clear();const t=getEditType();updateEditAllDayBtn(t);renderEditSlots(t);}
 window.editToggleAllDay=editToggleAllDay;
 function updateEditAllDayBtn(type){const btn=document.getElementById('editAllDayBtn');btn.className='edit-allday-btn'+(editAllDay?(type==='unavail'?' sel-u':' sel-w'):'');btn.textContent=editAllDay?'✓ Ganzer Tag':'Ganzer Tag';}
@@ -862,12 +970,11 @@ async function saveEdit(){
   const entry=entries.find(e=>String(e.id)===String(editId));if(!entry)return;
   if(!editAllDay&&editSelSlots.size===0&&editCustomTags.length===0){alert('Bitte mindestens einen Zeitslot oder "Ganzer Tag" angeben!');return;}
   entry.note=document.getElementById('editNote').value.trim();
-  entry.allDay=editAllDay;entry.slots=editAllDay?[]:[...Array.from(editSelSlots),...editCustomTags];
-  consolidateEntries();
-  setLoading(true);
-  try{await remove(dbRef());for(const e of entries){await set(ref(db,`entries/${MONTH.year}/${MONTH.month}/${e.id}`),e);}}catch(err){showToast('⚠️ Fehler beim Speichern');}
-  setLoading(false);
-  await writeLog('Eintrag bearbeitet', `${entry.name} — ${entry.type==='unavail'?'Nicht verfügbar':'Wunsch'}`);
+  entry.allDay=editAllDay;
+  entry.slots=editAllDay?[]:[...Array.from(editSelSlots),...editCustomTags];
+  if(entry.type==='unavail')entry.reason=document.getElementById('editReasonInput').value.trim();
+  await persistEntry(entry);
+  await writeLog('Eintrag bearbeitet',`${entry.name} — ${entry.type==='unavail'?'Nicht verfügbar':'Wunsch'}`);
   buildCal();renderEntries();updateStats();closeEditModal();showToast('Eintrag gespeichert!');
 }
 window.saveEdit=saveEdit;
@@ -875,15 +982,17 @@ window.saveEdit=saveEdit;
 async function deleteFromEdit(){
   if(!confirm('Diesen Eintrag wirklich löschen?'))return;
   const entry=entries.find(e=>String(e.id)===String(editId));
-  const detail = entry ? `${entry.name} — ${dayLabel(entry.month||'main',entry.day)}` : '';
+  const detail=entry?`${entry.name} — ${dayLabel(entry.month||'main',entry.day)}`:'';
   await deleteEntryFromDb(String(editId));
   entries=entries.filter(e=>String(e.id)!==String(editId));
-  await writeLog('Eintrag gelöscht', detail);
+  await writeLog('Eintrag gelöscht',detail);
   buildCal();renderEntries();updateStats();closeEditModal();showToast('Eintrag gelöscht.');
 }
 window.deleteFromEdit=deleteFromEdit;
 
-// ── Context Menu ──
+// ══════════════════════════════════════════════
+//  Context menu
+// ══════════════════════════════════════════════
 function showCtxMenu(e,id){
   e.preventDefault();e.stopPropagation();ctxTargetId=id;
   const menu=document.getElementById('ctxMenu');menu.classList.add('open');
@@ -898,65 +1007,184 @@ async function ctxDelete(){
   hideCtxMenu();if(ctxTargetId===null)return;
   if(!confirm('Diesen Eintrag wirklich löschen?'))return;
   const entry=entries.find(e=>String(e.id)===String(ctxTargetId));
-  const detail = entry ? `${entry.name} — ${dayLabel(entry.month||'main',entry.day)}` : '';
+  const detail=entry?`${entry.name} — ${dayLabel(entry.month||'main',entry.day)}`:'';
   await deleteEntryFromDb(String(ctxTargetId));
   entries=entries.filter(e=>String(e.id)!==String(ctxTargetId));
-  await writeLog('Eintrag gelöscht', detail);
+  await writeLog('Eintrag gelöscht',detail);
   buildCal();renderEntries();updateStats();showToast('Eintrag gelöscht.');
 }
 window.ctxDelete=ctxDelete;
 document.addEventListener('click',hideCtxMenu);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideCtxMenu();closeEditModal();closeModal();closeAdminModal();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideCtxMenu();closeEditModal();closeModal();closeMultiModal();closeAdminModal();clearSelection();}});
 
-// ── Admin ──
-function openAdminPanel(action){
-  adminAction=action;
+// ══════════════════════════════════════════════
+//  Entries list
+// ══════════════════════════════════════════════
+function renderEntries(){
+  const list=document.getElementById('entryList');
+  const ft=document.getElementById('filterType').value;
+  const fn=document.getElementById('filterName').value.toLowerCase();
+  let filtered=entries.filter(e=>{
+    if(!canSee(e.name))return false;
+    if(ft&&e.type!==ft)return false;
+    if(fn&&!e.name.toLowerCase().includes(fn))return false;
+    return true;
+  });
+  filtered.sort((a,b)=>{const mo=m=>m==='main'?0:1;return mo(a.month||'main')-mo(b.month||'main')||a.day-b.day||a.name.localeCompare(b.name);});
+  if(!filtered.length){list.innerHTML='<div class="empty-state">Noch keine Einträge — klick auf einen Tag im Kalender!</div>';return;}
+  list.innerHTML=filtered.map(e=>{
+    const m=e.month||'main';
+    const dow=slotToDate(m,e.day).getDay();
+    const timeLabel=e.allDay?'Ganzer Tag':e.slots.join(', ');
+    const badge=e.type==='unavail'?'<span class="entry-badge badge-u">🚫 Nicht verfügbar</span>':'<span class="entry-badge badge-w">✨ Wunsch</span>';
+    const reasonHtml=e.reason?`<span class="entry-reason">📌 ${e.reason}</span>`:'';
+    const noteHtml=e.note?`<span class="entry-note">"${e.note}"</span>`:'';
+    const editable=canEdit(e.name);
+    const hint=editable?'<span class="entry-edit-hint">✏️</span>':'<span class="entry-edit-hint" style="opacity:0.35">🔒</span>';
+    const rowStyle=editable?'':'cursor:default;opacity:0.85;';
+    const safeId=String(e.id).replace(/"/g,''),safeName=e.name.replace(/"/g,'&quot;');
+    return `<div class="entry-row" data-id="${safeId}" data-name="${safeName}" style="${rowStyle}">${badge}<span class="entry-name">${e.name}</span><span class="entry-detail">${WDAYS[dow]}, ${dayLabel(m,e.day)} — ${timeLabel}</span>${reasonHtml}${noteHtml}${hint}</div>`;
+  }).join('');
+  list.querySelectorAll('.entry-row').forEach(row=>{
+    const id=row.dataset.id,name=row.dataset.name;
+    row.addEventListener('click',()=>{if(canEdit(name))openEditModal(id);});
+    row.addEventListener('contextmenu',ev=>{ev.preventDefault();if(canEdit(name))showCtxMenu(ev,id);});
+  });
+}
+window.renderEntries=renderEntries;
+
+// ══════════════════════════════════════════════
+//  Export
+// ══════════════════════════════════════════════
+async function exportData(){
+  setLoading(true);
+  try{
+    const snap=await get(dbRef());
+    const data=snap.exists()?Object.values(snap.val()):[];
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download=`verfuegbarkeit_${MONTH_LABELS[MONTH.month-1]}${MONTH.year}.json`;a.click();
+    showToast(`${data.length} Einträge exportiert!`);
+  }catch(e){showToast('⚠️ Export fehlgeschlagen');}
+  setLoading(false);
+}
+window.exportData=exportData;
+
+// ══════════════════════════════════════════════
+//  Access password
+// ══════════════════════════════════════════════
+const PW_STORAGE_KEY='verfuegbarkeit_auth';
+async function checkAccessPw(){
+  const input=document.getElementById('pwModalInput').value.trim();if(!input)return;
+  try{
+    const snap=await get(ref(db,'config/password'));
+    const correctPw=snap.exists()?snap.val():null;
+    if(!correctPw){unlockApp();return;}
+    if(input===correctPw){sessionStorage.setItem(PW_STORAGE_KEY,'1');unlockApp();}
+    else{
+      document.getElementById('pwError').style.display='block';
+      document.getElementById('pwModalInput').style.borderColor='var(--red-accent)';
+      document.getElementById('pwModalInput').value='';
+      setTimeout(()=>{document.getElementById('pwModalInput').style.borderColor='';},1500);
+    }
+  }catch(e){unlockApp();}
+}
+window.checkAccessPw=checkAccessPw;
+
+function unlockApp(){
+  appUnlocked=true;
+  document.getElementById('pwModalOverlay').classList.remove('open');
+  if(!loadSavedLogin())openLoginModal(false);
+  else{buildCal();renderEntries();updateStats();}
+}
+
+// ══════════════════════════════════════════════
+//  U-Nummer login
+// ══════════════════════════════════════════════
+const LOGIN_STORAGE_KEY='verfuegbarkeit_unum';
+function openLoginModal(isChange=false){
+  document.getElementById('loginModalTitle').textContent=isChange?'✏️ U-Nummer ändern':'👋 Deine U-Nummer';
+  document.getElementById('loginModalDesc').textContent=isChange?'Neue U-Nummer eingeben.':'Gib deine U-Nummer ein, um Einträge zu machen.';
+  document.getElementById('loginModalInput').value=isChange&&currentUNum?currentUNum:'';
+  document.getElementById('loginError').textContent='';
+  document.getElementById('loginModalOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('loginModalInput').focus(),100);
+}
+window.openLoginModal=openLoginModal;
+function confirmLogin(){
+  const val=document.getElementById('loginModalInput').value.trim().toLowerCase();
+  if(!val){document.getElementById('loginError').textContent='Bitte U-Nummer eingeben.';return;}
+  const name=U_MAP[val];
+  if(!name){
+    document.getElementById('loginError').textContent=`❌ U-Nummer "${val}" nicht gefunden. Bitte wende dich an Amon.`;
+    document.getElementById('loginModalInput').style.borderColor='var(--red-accent)';
+    setTimeout(()=>{document.getElementById('loginModalInput').style.borderColor='';},1500);
+    return;
+  }
+  currentUNum=val;currentUserName=name;
+  localStorage.setItem(LOGIN_STORAGE_KEY,val);
+  document.getElementById('nameInput').value=name;
+  document.getElementById('nameDisplay').textContent=name;
+  document.getElementById('uNumDisplay').textContent=`(${val})`;
+  document.getElementById('loginModalOverlay').classList.remove('open');
+  document.getElementById('loginError').textContent='';
+  buildCal();renderEntries();updateStats();showToast(`Eingeloggt als ${name}`);
+}
+window.confirmLogin=confirmLogin;
+
+function loadSavedLogin(){
+  const saved=localStorage.getItem(LOGIN_STORAGE_KEY);
+  if(saved&&U_MAP[saved]){
+    currentUNum=saved;currentUserName=U_MAP[saved];
+    document.getElementById('nameInput').value=currentUserName;
+    document.getElementById('nameDisplay').textContent=currentUserName;
+    document.getElementById('uNumDisplay').textContent=`(${saved})`;
+    return true;
+  }
+  return false;
+}
+
+// ══════════════════════════════════════════════
+//  Admin
+// ══════════════════════════════════════════════
+function openAdminPanel(){
   document.getElementById('adminPwInput').value='';
-  document.getElementById('adminModalDesc').textContent='Admin-Passwort eingeben';
-  document.getElementById('adminConfirmBtn').textContent='Bestätigen';
   document.getElementById('adminModalOverlay').classList.add('open');
   setTimeout(()=>document.getElementById('adminPwInput').focus(),100);
 }
 window.openAdminPanel=openAdminPanel;
 function closeAdminModal(){document.getElementById('adminModalOverlay').classList.remove('open');}
 window.closeAdminModal=closeAdminModal;
-
 function checkAdminPw(){
   const pw=document.getElementById('adminPwInput').value;
   if(pw!==ADMIN_PASSWORD){
     document.getElementById('adminPwInput').style.borderColor='var(--red-accent)';
     showToast('❌ Falsches Passwort');
-    setTimeout(()=>document.getElementById('adminPwInput').style.borderColor='',1500);
+    setTimeout(()=>{document.getElementById('adminPwInput').style.borderColor='';},1500);
     return;
   }
   closeAdminModal();
-  isAdminUnlocked = true;
-  const panel = document.getElementById('monthPanel');
+  const panel=document.getElementById('monthPanel');
   panel.classList.toggle('open');
-  if (panel.classList.contains('open')) {
-    document.getElementById('logSection').style.display = 'block';
-    loadLog();
-  }
+  if(panel.classList.contains('open')){document.getElementById('logSection').style.display='block';loadLog();}
 }
 window.checkAdminPw=checkAdminPw;
-
 function openClearConfirm(){
   document.getElementById('monthPanel').classList.remove('open');
   if(confirm(`Wirklich ALLE Einträge für ${monthLabel(MONTH.year,MONTH.month)} löschen?`))clearAllFromDb();
 }
 window.openClearConfirm=openClearConfirm;
 
-// ── Init ──
-(async () => {
+// ══════════════════════════════════════════════
+//  Init
+// ══════════════════════════════════════════════
+(async()=>{
   updateMonthNavLabel();
-  document.getElementById('filterType').addEventListener('change', ()=>renderEntries());
-  document.getElementById('filterName').addEventListener('input', ()=>renderEntries());
-  if (sessionStorage.getItem(PW_STORAGE_KEY) === '1') {
-    unlockApp();
-  }
+  document.getElementById('filterType').addEventListener('change',()=>renderEntries());
+  document.getElementById('filterName').addEventListener('input',()=>renderEntries());
+  if(sessionStorage.getItem(PW_STORAGE_KEY)==='1'){unlockApp();}
   loadEntries();
 })();
-
 </script>
 </body>
 </html>
