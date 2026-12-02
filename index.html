@@ -29,9 +29,12 @@
   .btn-danger:hover{background:var(--red-bg)}
   .btn-admin{border-color:#C8A84B;color:#7A5C00;background:#FFFBF0}
   .btn-admin:hover{background:#FFF3CC}
+  /* Month navigation */
+  .month-nav{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem}
+  .month-nav-btn{width:36px;height:36px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.12s;flex-shrink:0}
+  .month-nav-btn:hover{background:var(--surface2)}
+  .month-nav-label{font-size:18px;font-weight:600;letter-spacing:-0.3px;min-width:160px;text-align:center}
   .controls{display:flex;gap:10px;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap}
-  .name-input{padding:9px 13px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;width:200px;outline:none}
-  .name-input:focus{border-color:#888}
   .mode-toggle{display:flex;border:1px solid var(--border-strong);border-radius:var(--radius-sm);overflow:hidden;background:var(--surface)}
   .mode-toggle button{padding:8px 14px;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;color:var(--text-muted);transition:background 0.12s,color 0.12s}
   .mode-toggle button.active-unavail{background:var(--red-bg);color:var(--red-text)}
@@ -130,22 +133,23 @@
   .filter-bar select,.filter-bar input{padding:7px 10px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none}
   .stats-bar{display:flex;gap:12px;margin-bottom:1.5rem;flex-wrap:wrap}
   .stat-chip{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;border:1px solid var(--border);background:var(--surface);color:var(--text-muted)}
-  /* Name modal */
-  .name-modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,10,8,0.6);z-index:600;align-items:center;justify-content:center;padding:1rem}
-  .name-modal-overlay.open{display:flex}
-  .name-modal{background:var(--surface);border-radius:var(--radius);box-shadow:0 8px 40px rgba(0,0,0,0.2);width:100%;max-width:360px;padding:2rem;position:relative;animation:fadeUp 0.18s ease;text-align:center}
-  .name-modal h2{font-size:20px;font-weight:600;margin-bottom:8px}
-  .name-modal p{font-size:14px;color:var(--text-muted);margin-bottom:1.5rem}
-  .name-modal-input{width:100%;padding:11px 14px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text);outline:none;margin-bottom:1rem;text-align:center}
-  .name-modal-input:focus{border-color:#888}
-  .name-modal-btn{width:100%;padding:11px;border-radius:var(--radius-sm);border:none;background:var(--text);color:var(--surface);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:opacity 0.12s}
-  .name-modal-btn:hover{opacity:0.85}
+  /* Login modal (U-Nummer) */
+  .login-modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,10,8,0.6);z-index:600;align-items:center;justify-content:center;padding:1rem}
+  .login-modal-overlay.open{display:flex}
+  .login-modal{background:var(--surface);border-radius:var(--radius);box-shadow:0 8px 40px rgba(0,0,0,0.2);width:100%;max-width:360px;padding:2rem;position:relative;animation:fadeUp 0.18s ease;text-align:center}
+  .login-modal h2{font-size:20px;font-weight:600;margin-bottom:8px}
+  .login-modal p{font-size:14px;color:var(--text-muted);margin-bottom:1.5rem}
+  .login-modal-input{width:100%;padding:11px 14px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);font-family:'DM Mono',monospace;font-size:15px;color:var(--text);outline:none;margin-bottom:0.75rem;text-align:center;letter-spacing:0.08em}
+  .login-modal-input:focus{border-color:#888}
+  .login-modal-btn{width:100%;padding:11px;border-radius:var(--radius-sm);border:none;background:var(--text);color:var(--surface);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:opacity 0.12s}
+  .login-modal-btn:hover{opacity:0.85}
+  .login-error{font-size:13px;color:var(--red-text);margin-bottom:0.75rem;min-height:20px}
   /* Name display in header */
   .name-display{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);font-size:13px;font-weight:500;color:var(--text)}
-  .name-display span{color:var(--text-muted);font-weight:400}
+  .name-display span{color:var(--text-muted);font-weight:400;font-size:12px}
+  .name-display .u-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--text-muted)}
   .name-change-btn{background:none;border:none;cursor:pointer;font-size:12px;color:var(--text-muted);font-family:'DM Sans',sans-serif;padding:0;text-decoration:underline}
   .name-change-btn:hover{color:var(--text)}
-
   /* Password modal */
   .pw-modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,10,8,0.75);z-index:700;align-items:center;justify-content:center;padding:1rem}
   .pw-modal-overlay.open{display:flex}
@@ -157,7 +161,6 @@
   .pw-modal-btn{width:100%;padding:11px;border-radius:var(--radius-sm);border:none;background:var(--text);color:var(--surface);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:opacity 0.12s}
   .pw-modal-btn:hover{opacity:0.85}
   .pw-error{font-size:13px;color:var(--red-text);margin-bottom:0.75rem;display:none}
-
   /* Admin modal */
   .admin-modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,10,8,0.45);z-index:500;align-items:center;justify-content:center;padding:1rem}
   .admin-modal-overlay.open{display:flex}
@@ -182,6 +185,14 @@
   .month-form label{font-size:12px;font-weight:500;color:var(--text-muted);display:flex;flex-direction:column;gap:4px}
   .month-form input,.month-form select{padding:7px 10px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none;width:120px}
   .month-form select{width:140px}
+  /* Activity log */
+  .log-section{margin-top:2rem}
+  .log-section h3{font-size:14px;font-weight:600;color:#7A5C00;margin-bottom:0.75rem}
+  .log-list{display:flex;flex-direction:column;gap:4px;max-height:300px;overflow-y:auto}
+  .log-row{font-size:12px;padding:6px 10px;border-radius:var(--radius-sm);background:var(--surface2);border:1px solid var(--border);display:flex;gap:8px;align-items:baseline}
+  .log-time{color:var(--text-hint);font-family:'DM Mono',monospace;white-space:nowrap;font-size:11px}
+  .log-msg{color:var(--text-muted)}
+  .log-name{font-weight:600;color:var(--text)}
 </style>
 </head>
 <body>
@@ -190,34 +201,31 @@
 
   <div class="page-header">
     <div>
-      <h1 id="pageTitle">Verfügbarkeitsplaner</h1>
+      <h1>Verfügbarkeitsplaner</h1>
       <p>Trage ein, wann du nicht kannst oder dir Schichten wünschst. Klick auf einen Tag.</p>
     </div>
     <div class="header-actions">
       <button class="btn" onclick="exportData()">⬇ Exportieren</button>
-      <button class="btn btn-admin" onclick="openAdminPanel('month')">⚙️ Admin</button>
+      <button class="btn btn-admin" onclick="openAdminPanel('menu')">⚙️ Admin</button>
     </div>
+  </div>
+
+  <!-- Month navigation -->
+  <div class="month-nav">
+    <button class="month-nav-btn" onclick="navigateMonth(-1)">‹</button>
+    <div class="month-nav-label" id="monthNavLabel">— —</div>
+    <button class="month-nav-btn" onclick="navigateMonth(1)">›</button>
   </div>
 
   <!-- Admin: Month Panel -->
   <div class="month-panel" id="monthPanel">
-    <h3>🗓 Monat wechseln / 🗑 Daten löschen</h3>
+    <h3>🗑 Daten löschen</h3>
     <div class="month-form">
-      <label>Monat
-        <select id="adminMonth">
-          <option value="1">Januar</option><option value="2">Februar</option>
-          <option value="3">März</option><option value="4">April</option>
-          <option value="5">Mai</option><option value="6">Juni</option>
-          <option value="7" selected>Juli</option><option value="8">August</option>
-          <option value="9">September</option><option value="10">Oktober</option>
-          <option value="11">November</option><option value="12">Dezember</option>
-        </select>
-      </label>
-      <label>Jahr
-        <input type="number" id="adminYear" value="2026" min="2024" max="2030">
-      </label>
-      <button class="btn" onclick="applyMonth()">✓ Monat setzen</button>
-      <button class="btn btn-danger" onclick="openClearConfirm()" style="margin-left:auto">✕ Alle Einträge löschen</button>
+      <button class="btn btn-danger" onclick="openClearConfirm()">✕ Alle Einträge dieses Monats löschen</button>
+    </div>
+    <div class="log-section" id="logSection" style="display:none">
+      <h3>📋 Aktivitätsprotokoll</h3>
+      <div class="log-list" id="logList"></div>
     </div>
   </div>
 
@@ -226,9 +234,9 @@
     <div class="name-display">
       <span>Eingeloggt als:</span>
       <strong id="nameDisplay">—</strong>
-      <button class="name-change-btn" onclick="openNameModal(true)">ändern</button>
+      <span class="u-num" id="uNumDisplay"></span>
+      <button class="name-change-btn" onclick="openLoginModal(true)">ändern</button>
     </div>
-    <!-- Hidden input still used internally -->
     <input type="text" id="nameInput" style="display:none">
     <div class="mode-toggle">
       <button id="btnUnavail" class="active-unavail" onclick="setMode('unavail')">🚫 Nicht verfügbar</button>
@@ -294,7 +302,7 @@
     <button class="modal-close" onclick="closeEditModal()">×</button>
     <h2 id="editModalTitle">Eintrag bearbeiten</h2>
     <div class="edit-field-label">Name</div>
-    <input type="text" class="edit-input" id="editName" placeholder="Name...">
+    <input type="text" class="edit-input" id="editName" placeholder="Name..." readonly style="background:var(--surface2);color:var(--text-muted)">
     <div class="edit-field-label">Zeitraum</div>
     <button class="edit-allday-btn" id="editAllDayBtn" onclick="editToggleAllDay()">Ganzer Tag</button>
     <div class="edit-slot-grid" id="editSlotGrid"></div>
@@ -313,7 +321,7 @@
   </div>
 </div>
 
-<!-- Password Modal -->
+<!-- Password Modal (Zugang) -->
 <div class="pw-modal-overlay open" id="pwModalOverlay">
   <div class="pw-modal">
     <h2>🔐 Zugang</h2>
@@ -324,13 +332,15 @@
   </div>
 </div>
 
-<!-- Name Modal -->
-<div class="name-modal-overlay" id="nameModalOverlay">
-  <div class="name-modal">
-    <h2 id="nameModalTitle">👋 Wie heißt du?</h2>
-    <p id="nameModalDesc">Gib deinen Namen ein um Einträge zu machen und deine eigenen zu bearbeiten.</p>
-    <input type="text" class="name-modal-input" id="nameModalInput" placeholder="Dein Name..." maxlength="40" onkeydown="if(event.key==='Enter')confirmName()">
-    <button class="name-modal-btn" onclick="confirmName()">Weiter</button>
+<!-- Login Modal (U-Nummer) -->
+<div class="login-modal-overlay" id="loginModalOverlay">
+  <div class="login-modal">
+    <h2 id="loginModalTitle">👋 Deine U-Nummer</h2>
+    <p id="loginModalDesc">Gib deine U-Nummer ein, um Einträge zu machen.</p>
+    <input type="text" class="login-modal-input" id="loginModalInput" placeholder="z.B. u90511" maxlength="10"
+      onkeydown="if(event.key==='Enter')confirmLogin()" oninput="this.value=this.value.toLowerCase()">
+    <div class="login-error" id="loginError"></div>
+    <button class="login-modal-btn" onclick="confirmLogin()">Weiter</button>
   </div>
 </div>
 
@@ -360,13 +370,11 @@
 <!-- Firebase SDK -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
-import { getDatabase, ref, set, get, remove, onValue }
+import { getDatabase, ref, set, get, remove, push }
   from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
 
 // ════════════════════════════════════════════════════════
-//  🔧 SCHRITT 1: Firebase-Config hier eintragen
-//  → firebase.google.com → Projekt → Projekteinstellungen
-//  → "Deine Apps" → Config kopieren und hier einfügen
+//  Firebase-Config
 // ════════════════════════════════════════════════════════
 const firebaseConfig = {
   apiKey:            "AIzaSyDx2GIG6C1xg7nMUW4iNYzr3J2S8VWpOEY",
@@ -379,15 +387,30 @@ const firebaseConfig = {
 };
 
 // ════════════════════════════════════════════════════════
-//  🔧 SCHRITT 2: Admin-Passwort festlegen
+//  Admin-Passwort
 // ════════════════════════════════════════════════════════
 const ADMIN_PASSWORD = "DEIN_PASSWORT_HIER";
 
 // ════════════════════════════════════════════════════════
-//  🔧 SCHRITT 3: Startmonat festlegen
-//  month: 1=Jan … 12=Dez
+//  U-Nummer → Name Mapping (Kleinbuchstaben)
 // ════════════════════════════════════════════════════════
-let MONTH = { year: 2026, month: 7, label: 'Juli' };
+const U_MAP = {
+  'u90511': 'Amon',
+  'u90127': 'Michelle',
+  'u90386': 'Glenn',
+  'u90128': 'Sebastian',
+  'u90130': 'Yannik',
+  'u90126': 'Belanna',
+  'u90125': 'Anouar',
+  'u90593': 'Yuliana',
+  'u90697': 'Lara',
+  'u90196': 'Pascal',
+  'u90120': 'Mika',
+  'u90699': 'Wioletta',
+  'u90639': 'Salmi',
+  'u90698': 'Alessandro',
+};
+const AMON_U = 'u90511';
 
 // ════════════════════════════════════════════════════════
 //  Ab hier nichts mehr ändern
@@ -409,10 +432,15 @@ let openDay = null, openMonth = 'main';
 let selSlots = new Set(), allDay = false, customTags = [];
 let editId = null, editSelSlots = new Set(), editAllDay = false, editCustomTags = [];
 let ctxTargetId = null;
-let adminAction = null; // 'month' | 'clear'
+let adminAction = null;
 let isAdminUnlocked = false;
+let currentUNum = null;   // aktuell eingeloggte U-Nummer
+let currentUserName = null; // zugehöriger Name
 
-// ── Derived month values ──
+let MONTH = { year: new Date().getFullYear(), month: new Date().getMonth() + 1 };
+
+// ── Helpers ──
+function monthLabel(y, m) { return `${MONTH_LABELS[m-1]} ${y}`; }
 function derivedMonth() {
   const m = MONTH.month, y = MONTH.year;
   const jsM = m - 1;
@@ -425,15 +453,52 @@ function derivedMonth() {
   const overflow = lastDow === 6 ? 0 : 6 - lastDow;
   return { jsM, days, nextM, nextY, nextJs: nextM-1, nextLabel: SHORT_LABELS[nextM-1], offset, overflow };
 }
-
-function dbRef() {
-  return ref(db, `entries/${MONTH.year}/${MONTH.month}`);
-}
-
-// ── Loading bar ──
+function dbRef() { return ref(db, `entries/${MONTH.year}/${MONTH.month}`); }
 function setLoading(on) { document.getElementById('loadingBar').classList.toggle('active', on); }
 
-// ── Load from Firebase ──
+// ── Month navigation ──
+function updateMonthNavLabel() {
+  document.getElementById('monthNavLabel').textContent = monthLabel(MONTH.year, MONTH.month);
+  document.title = `Verfügbarkeitsplaner — ${monthLabel(MONTH.year, MONTH.month)}`;
+}
+async function navigateMonth(dir) {
+  let m = MONTH.month + dir, y = MONTH.year;
+  if (m < 1) { m = 12; y--; }
+  if (m > 12) { m = 1; y++; }
+  MONTH = { year: y, month: m };
+  updateMonthNavLabel();
+  await loadEntries();
+}
+window.navigateMonth = navigateMonth;
+
+// ── Activity Log ──
+async function writeLog(action, detail) {
+  if (!currentUserName) return;
+  const entry = {
+    ts: Date.now(),
+    name: currentUserName,
+    uNum: currentUNum,
+    action,
+    detail: detail || '',
+    month: `${MONTH.year}/${MONTH.month}`
+  };
+  try { await push(ref(db, 'activityLog'), entry); } catch(e) {}
+}
+
+async function loadLog() {
+  try {
+    const snap = await get(ref(db, 'activityLog'));
+    if (!snap.exists()) { document.getElementById('logList').innerHTML='<div style="font-size:12px;color:var(--text-hint);padding:8px">Keine Einträge.</div>'; return; }
+    const logs = Object.values(snap.val()).sort((a,b)=>b.ts-a.ts).slice(0, 60);
+    document.getElementById('logList').innerHTML = logs.map(l => {
+      const d = new Date(l.ts);
+      const ds = d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}) + ' ' + d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+      return `<div class="log-row"><span class="log-time">${ds}</span><span class="log-name">${l.name}</span><span class="log-msg">${l.action}${l.detail?' — '+l.detail:''}</span></div>`;
+    }).join('');
+  } catch(e) { document.getElementById('logList').innerHTML='<div style="font-size:12px;color:var(--text-hint);padding:8px">Fehler beim Laden.</div>'; }
+}
+
+// ── Load entries ──
 async function loadEntries() {
   setLoading(true);
   try {
@@ -444,7 +509,6 @@ async function loadEntries() {
   buildCal(); renderEntries(); updateStats();
 }
 
-// ── Save single entry to Firebase ──
 async function persistEntry(entry) {
   setLoading(true);
   try { await set(ref(db, `entries/${MONTH.year}/${MONTH.month}/${entry.id}`), entry); }
@@ -452,21 +516,22 @@ async function persistEntry(entry) {
   setLoading(false);
 }
 
-// ── Delete single entry ──
 async function deleteEntryFromDb(id) {
   try { await remove(ref(db, `entries/${MONTH.year}/${MONTH.month}/${String(id)}`)); }
   catch(e) { showToast('⚠️ Löschen fehlgeschlagen'); }
 }
 
-// ── Clear all entries for this month ──
 async function clearAllFromDb() {
   setLoading(true);
-  try { await remove(dbRef()); entries = []; buildCal(); renderEntries(); updateStats(); showToast('Alle Einträge gelöscht.'); }
-  catch(e) { showToast('⚠️ Fehler beim Löschen'); }
+  try {
+    await remove(dbRef());
+    entries = []; buildCal(); renderEntries(); updateStats();
+    showToast('Alle Einträge gelöscht.');
+    await writeLog('Alle Einträge gelöscht', monthLabel(MONTH.year, MONTH.month));
+  } catch(e) { showToast('⚠️ Fehler beim Löschen'); }
   setLoading(false);
 }
 
-// ── Consolidate in memory ──
 function consolidateEntries() {
   const map = new Map();
   entries.forEach(e => {
@@ -498,7 +563,7 @@ function setMode(m) {
 }
 window.setMode = setMode;
 
-// ── Calendar helpers ──
+// ── Calendar ──
 function slotToDate(month, day) {
   const d = derivedMonth();
   return month==='main' ? new Date(MONTH.year, d.jsM, day) : new Date(d.nextY, d.nextJs, day);
@@ -506,10 +571,9 @@ function slotToDate(month, day) {
 function getDayEntries(month, day) { return entries.filter(e=>(e.month||'main')===month&&e.day===day); }
 function dayLabel(month, day) {
   const d = derivedMonth();
-  return month==='main' ? `${day}. ${MONTH.label}` : `${day}. ${d.nextLabel}`;
+  return month==='main' ? `${day}. ${MONTH_LABELS[MONTH.month-1]}` : `${day}. ${d.nextLabel}`;
 }
 
-// ── Build calendar ──
 function buildCal() {
   const d = derivedMonth();
   const grid = document.getElementById('calGrid'); grid.innerHTML='';
@@ -550,7 +614,6 @@ function buildDayCell(grid, month, day, dow, isWE, isTodayCell, isOverflow, d) {
   cell.appendChild(pills);cell.onclick=()=>openModal(day,month);grid.appendChild(cell);
 }
 
-// ── Stats ──
 function updateStats() {
   const bar=document.getElementById('statsBar');
   const total=entries.length,u=entries.filter(e=>e.type==='unavail').length,w=entries.filter(e=>e.type==='wish').length;
@@ -558,8 +621,14 @@ function updateStats() {
   bar.innerHTML=`<div class="stat-chip">${total} Einträge</div><div class="stat-chip" style="background:var(--red-bg);color:var(--red-text);border-color:var(--red-border)">${u} Nicht verfügbar</div><div class="stat-chip" style="background:var(--green-bg);color:var(--green-text);border-color:var(--green-border)">${w} Wünsche</div><div class="stat-chip">${names.length} Person${names.length!==1?'en':''}</div>`;
 }
 
+// ── Permissions ──
+function isAmon() { return currentUNum === AMON_U; }
+function canEdit(entryName) { return isAmon() || (currentUserName && currentUserName.toLowerCase() === entryName.toLowerCase()); }
+function canSee(entryName) { return isAmon() || (currentUserName && currentUserName.toLowerCase() === entryName.toLowerCase()); }
+
 // ── New Entry Modal ──
 function openModal(day, month) {
+  if (!currentUserName) { openLoginModal(false); return; }
   month=month||'main'; openDay=day; openMonth=month; selSlots=new Set(); allDay=false; customTags=[];
   document.getElementById('noteInput').value=''; document.getElementById('customTimeInput').value='';
   renderCustomTags();
@@ -586,9 +655,9 @@ window.removeCustomTag=removeCustomTag;
 function renderCustomTags(){const list=document.getElementById('customTagList'),cls=mode==='unavail'?'tag-u':'tag-w';list.innerHTML=customTags.map((t,i)=>`<span class="custom-tag ${cls}">${t}<button class="custom-tag-del" onclick="removeCustomTag(${i})">×</button></span>`).join('');}
 
 async function saveEntry() {
-  const name=document.getElementById('nameInput').value.trim();
-  if(!name){alert('Bitte zuerst deinen Namen eingeben!');return;}
+  if(!currentUserName){alert('Bitte zuerst einloggen!');return;}
   if(!allDay&&selSlots.size===0&&customTags.length===0){alert('Bitte einen Zeitslot oder "Ganzer Tag" auswählen!');return;}
+  const name = currentUserName;
   const note=document.getElementById('noteInput').value.trim();
   const newSlots=allDay?[]:[...Array.from(selSlots),...customTags];
   const existing=entries.find(e=>(e.month||'main')===openMonth&&e.day===openDay&&e.type===mode&&e.name.toLowerCase()===name.toLowerCase());
@@ -596,10 +665,14 @@ async function saveEntry() {
     if(allDay){existing.allDay=true;existing.slots=[];}
     else{newSlots.forEach(s=>{if(!existing.slots.includes(s))existing.slots.push(s);});}
     if(note&&!existing.note)existing.note=note;
-    await persistEntry(existing); showToast('Eintrag ergänzt!');
+    await persistEntry(existing);
+    await writeLog('Eintrag ergänzt', `${dayLabel(openMonth,openDay)} — ${mode==='unavail'?'Nicht verfügbar':'Wunsch'}`);
+    showToast('Eintrag ergänzt!');
   } else {
     const entry={id:'e'+Date.now()+'x'+Math.floor(Math.random()*9999),month:openMonth,day:openDay,type:mode,name,allDay,slots:newSlots,note};
-    entries.push(entry); await persistEntry(entry); showToast('Eintrag gespeichert!');
+    entries.push(entry); await persistEntry(entry);
+    await writeLog('Eintrag gespeichert', `${dayLabel(openMonth,openDay)} — ${mode==='unavail'?'Nicht verfügbar':'Wunsch'}`);
+    showToast('Eintrag gespeichert!');
   }
   buildCal(); renderEntries(); updateStats(); closeModal();
 }
@@ -614,7 +687,7 @@ async function exportData() {
     const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `verfuegbarkeit_${MONTH.label}${MONTH.year}.json`;
+    a.download = `verfuegbarkeit_${MONTH_LABELS[MONTH.month-1]}${MONTH.year}.json`;
     a.click();
     showToast(`${data.length} Einträge exportiert!`);
   } catch(e) { showToast('⚠️ Export fehlgeschlagen'); }
@@ -622,7 +695,7 @@ async function exportData() {
 }
 window.exportData = exportData;
 
-// ── Auth state ──
+// ── Access password ──
 const PW_STORAGE_KEY = 'verfuegbarkeit_auth';
 let appUnlocked = false;
 
@@ -632,7 +705,7 @@ async function checkAccessPw() {
   try {
     const snap = await get(ref(db, 'config/password'));
     const correctPw = snap.exists() ? snap.val() : null;
-    if (!correctPw) { unlockApp(); return; } // no pw set = open
+    if (!correctPw) { unlockApp(); return; }
     if (input === correctPw) {
       sessionStorage.setItem(PW_STORAGE_KEY, '1');
       unlockApp();
@@ -640,39 +713,69 @@ async function checkAccessPw() {
       document.getElementById('pwError').style.display = 'block';
       document.getElementById('pwModalInput').style.borderColor = 'var(--red-accent)';
       document.getElementById('pwModalInput').value = '';
-      setTimeout(() => {
-        document.getElementById('pwModalInput').style.borderColor = '';
-      }, 1500);
+      setTimeout(() => { document.getElementById('pwModalInput').style.borderColor = ''; }, 1500);
     }
-  } catch(e) { unlockApp(); } // Firebase error = let through
+  } catch(e) { unlockApp(); }
 }
 window.checkAccessPw = checkAccessPw;
 
 function unlockApp() {
   appUnlocked = true;
   document.getElementById('pwModalOverlay').classList.remove('open');
-  // Now check name
-  const hasName = loadSavedName();
-  if (!hasName) {
-    openNameModal(false);
-  } else {
-    // Name already set — re-render so canSee filters correctly
-    buildCal(); renderEntries(); updateStats();
-  }
+  const saved = loadSavedLogin();
+  if (!saved) openLoginModal(false);
+  else { buildCal(); renderEntries(); updateStats(); }
 }
 
-// ── Permission check ──
-function currentName() {
-  return document.getElementById('nameInput').value.trim().toLowerCase();
+// ── U-Nummer Login ──
+const LOGIN_STORAGE_KEY = 'verfuegbarkeit_unum';
+
+function openLoginModal(isChange=false) {
+  document.getElementById('loginModalTitle').textContent = isChange ? '✏️ U-Nummer ändern' : '👋 Deine U-Nummer';
+  document.getElementById('loginModalDesc').textContent = isChange
+    ? 'Neue U-Nummer eingeben. Deine bisherigen Einträge bleiben gespeichert.'
+    : 'Gib deine U-Nummer ein, um Einträge zu machen.';
+  document.getElementById('loginModalInput').value = isChange && currentUNum ? currentUNum : '';
+  document.getElementById('loginError').textContent = '';
+  document.getElementById('loginModalOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('loginModalInput').focus(), 100);
 }
-function isAmon() {
-  return currentName() === 'amon';
+window.openLoginModal = openLoginModal;
+
+function confirmLogin() {
+  const val = document.getElementById('loginModalInput').value.trim().toLowerCase();
+  if (!val) { document.getElementById('loginError').textContent = 'Bitte U-Nummer eingeben.'; return; }
+  const name = U_MAP[val];
+  if (!name) {
+    document.getElementById('loginError').textContent = `❌ U-Nummer "${val}" nicht gefunden. Bitte wende dich an Amon.`;
+    document.getElementById('loginModalInput').style.borderColor = 'var(--red-accent)';
+    setTimeout(() => { document.getElementById('loginModalInput').style.borderColor = ''; }, 1500);
+    return;
+  }
+  currentUNum = val;
+  currentUserName = name;
+  localStorage.setItem(LOGIN_STORAGE_KEY, val);
+  document.getElementById('nameInput').value = name;
+  document.getElementById('nameDisplay').textContent = name;
+  document.getElementById('uNumDisplay').textContent = `(${val})`;
+  document.getElementById('loginModalOverlay').classList.remove('open');
+  document.getElementById('loginError').textContent = '';
+  buildCal(); renderEntries(); updateStats();
+  showToast(`Eingeloggt als ${name}`);
 }
-function canEdit(entryName) {
-  return isAmon() || currentName() === entryName.toLowerCase();
-}
-function canSee(entryName) {
-  return isAmon() || currentName() === entryName.toLowerCase();
+window.confirmLogin = confirmLogin;
+
+function loadSavedLogin() {
+  const saved = localStorage.getItem(LOGIN_STORAGE_KEY);
+  if (saved && U_MAP[saved]) {
+    currentUNum = saved;
+    currentUserName = U_MAP[saved];
+    document.getElementById('nameInput').value = currentUserName;
+    document.getElementById('nameDisplay').textContent = currentUserName;
+    document.getElementById('uNumDisplay').textContent = `(${saved})`;
+    return true;
+  }
+  return false;
 }
 
 // ── Entries list ──
@@ -680,24 +783,20 @@ function renderEntries(){
   const list=document.getElementById('entryList');
   const ft=document.getElementById('filterType').value;
   const fn=document.getElementById('filterName').value.toLowerCase();
-
   let filtered=entries.filter(e=>{
-    if(!canSee(e.name)) return false;              // visibility: own entries only (Amon sees all)
-    if(ft && e.type!==ft) return false;            // type filter
-    if(fn && !e.name.toLowerCase().includes(fn)) return false; // name search
+    if(!canSee(e.name)) return false;
+    if(ft && e.type!==ft) return false;
+    if(fn && !e.name.toLowerCase().includes(fn)) return false;
     return true;
   });
   filtered.sort((a,b)=>{
     const mo=m=>m==='main'?0:1;
     return mo(a.month||'main')-mo(b.month||'main')||a.day-b.day||a.name.localeCompare(b.name);
   });
-
   if(!filtered.length){
     list.innerHTML='<div class="empty-state">Noch keine Einträge — klick auf einen Tag im Kalender!</div>';
     return;
   }
-
-  // Build rows — use data-id so no ID is ever interpolated into HTML attributes
   list.innerHTML=filtered.map(e=>{
     const m=e.month||'main';
     const dow=slotToDate(m,e.day).getDay();
@@ -707,9 +806,7 @@ function renderEntries(){
       :'<span class="entry-badge badge-w">✨ Wunsch</span>';
     const noteHtml=e.note?`<span class="entry-note">"${e.note}"</span>`:'';
     const editable=canEdit(e.name);
-    const hint=editable
-      ?'<span class="entry-edit-hint">✏️</span>'
-      :'<span class="entry-edit-hint" style="opacity:0.35">🔒</span>';
+    const hint=editable?'<span class="entry-edit-hint">✏️</span>':'<span class="entry-edit-hint" style="opacity:0.35">🔒</span>';
     const rowStyle=editable?'':'cursor:default;opacity:0.85;';
     const safeId=String(e.id).replace(/"/g,'');
     const safeName=e.name.replace(/"/g,'&quot;');
@@ -718,21 +815,12 @@ function renderEntries(){
       +`<span class="entry-detail">${WDAYS[dow]}, ${dayLabel(m,e.day)} — ${timeLabel}</span>`
       +`${noteHtml}${hint}</div>`;
   }).join('');
-
-  // Attach listeners AFTER innerHTML is set
   list.querySelectorAll('.entry-row').forEach(row=>{
-    const id=row.dataset.id;
-    const name=row.dataset.name;
-    row.addEventListener('click', ()=>{
-      if(canEdit(name)) openEditModal(id);
-    });
-    row.addEventListener('contextmenu', ev=>{
-      ev.preventDefault();
-      if(canEdit(name)) showCtxMenu(ev, id);
-    });
+    const id=row.dataset.id, name=row.dataset.name;
+    row.addEventListener('click', ()=>{ if(canEdit(name)) openEditModal(id); });
+    row.addEventListener('contextmenu', ev=>{ ev.preventDefault(); if(canEdit(name)) showCtxMenu(ev, id); });
   });
 }
-
 window.renderEntries = renderEntries;
 
 // ── Edit Modal ──
@@ -772,24 +860,25 @@ function renderEditCustomTags(type){const list=document.getElementById('editCust
 
 async function saveEdit(){
   const entry=entries.find(e=>String(e.id)===String(editId));if(!entry)return;
-  const newName=document.getElementById('editName').value.trim();
-  if(!newName){alert('Name darf nicht leer sein!');return;}
   if(!editAllDay&&editSelSlots.size===0&&editCustomTags.length===0){alert('Bitte mindestens einen Zeitslot oder "Ganzer Tag" angeben!');return;}
-  entry.name=newName;entry.note=document.getElementById('editNote').value.trim();
+  entry.note=document.getElementById('editNote').value.trim();
   entry.allDay=editAllDay;entry.slots=editAllDay?[]:[...Array.from(editSelSlots),...editCustomTags];
   consolidateEntries();
-  // Re-persist all (consolidate may have merged IDs)
   setLoading(true);
   try{await remove(dbRef());for(const e of entries){await set(ref(db,`entries/${MONTH.year}/${MONTH.month}/${e.id}`),e);}}catch(err){showToast('⚠️ Fehler beim Speichern');}
   setLoading(false);
+  await writeLog('Eintrag bearbeitet', `${entry.name} — ${entry.type==='unavail'?'Nicht verfügbar':'Wunsch'}`);
   buildCal();renderEntries();updateStats();closeEditModal();showToast('Eintrag gespeichert!');
 }
 window.saveEdit=saveEdit;
 
 async function deleteFromEdit(){
   if(!confirm('Diesen Eintrag wirklich löschen?'))return;
+  const entry=entries.find(e=>String(e.id)===String(editId));
+  const detail = entry ? `${entry.name} — ${dayLabel(entry.month||'main',entry.day)}` : '';
   await deleteEntryFromDb(String(editId));
   entries=entries.filter(e=>String(e.id)!==String(editId));
+  await writeLog('Eintrag gelöscht', detail);
   buildCal();renderEntries();updateStats();closeEditModal();showToast('Eintrag gelöscht.');
 }
 window.deleteFromEdit=deleteFromEdit;
@@ -808,8 +897,11 @@ window.ctxEdit=ctxEdit;
 async function ctxDelete(){
   hideCtxMenu();if(ctxTargetId===null)return;
   if(!confirm('Diesen Eintrag wirklich löschen?'))return;
+  const entry=entries.find(e=>String(e.id)===String(ctxTargetId));
+  const detail = entry ? `${entry.name} — ${dayLabel(entry.month||'main',entry.day)}` : '';
   await deleteEntryFromDb(String(ctxTargetId));
   entries=entries.filter(e=>String(e.id)!==String(ctxTargetId));
+  await writeLog('Eintrag gelöscht', detail);
   buildCal();renderEntries();updateStats();showToast('Eintrag gelöscht.');
 }
 window.ctxDelete=ctxDelete;
@@ -838,97 +930,30 @@ function checkAdminPw(){
     return;
   }
   closeAdminModal();
-  if(adminAction==='month'){
-    // Sync dropdown to current month
-    document.getElementById('adminMonth').value=String(MONTH.month);
-    document.getElementById('adminYear').value=String(MONTH.year);
-    document.getElementById('monthPanel').classList.toggle('open');
-  } else if(adminAction==='clear'){
-    if(confirm(`Wirklich ALLE Einträge für ${MONTH.label} ${MONTH.year} löschen?`))clearAllFromDb();
+  isAdminUnlocked = true;
+  const panel = document.getElementById('monthPanel');
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open')) {
+    document.getElementById('logSection').style.display = 'block';
+    loadLog();
   }
 }
 window.checkAdminPw=checkAdminPw;
 
-async function applyMonth(){
-  const m=parseInt(document.getElementById('adminMonth').value);
-  const y=parseInt(document.getElementById('adminYear').value);
-  if(isNaN(m)||isNaN(y))return;
-  MONTH={year:y,month:m,label:MONTH_LABELS[m-1]};
-  // Save active month to Firebase so all users see the same month
-  try{ await set(ref(db,'activeMonth'),{year:y,month:m}); }catch(e){}
-  document.getElementById('pageTitle').textContent=`Verfügbarkeitsplaner — ${MONTH.label} ${MONTH.year}`;
-  document.title=`Verfügbarkeitsplaner — ${MONTH.label} ${MONTH.year}`;
-  document.getElementById('monthPanel').classList.remove('open');
-  loadEntries();
-  showToast(`Monat gewechselt: ${MONTH.label} ${MONTH.year}`);
-}
-window.applyMonth=applyMonth;
-
 function openClearConfirm(){
   document.getElementById('monthPanel').classList.remove('open');
-  openAdminPanel('clear');
+  if(confirm(`Wirklich ALLE Einträge für ${monthLabel(MONTH.year,MONTH.month)} löschen?`))clearAllFromDb();
 }
 window.openClearConfirm=openClearConfirm;
 
-// ── Name management ──
-const NAME_STORAGE_KEY = 'verfuegbarkeit_username';
-
-function openNameModal(isChange=false) {
-  document.getElementById('nameModalTitle').textContent = isChange ? '✏️ Name ändern' : '👋 Wie heißt du?';
-  document.getElementById('nameModalDesc').textContent = isChange
-    ? 'Neuen Namen eingeben. Deine bisherigen Einträge bleiben unter dem alten Namen gespeichert.'
-    : 'Gib deinen Namen ein um Einträge zu machen und deine eigenen zu bearbeiten.';
-  const current = localStorage.getItem(NAME_STORAGE_KEY) || '';
-  document.getElementById('nameModalInput').value = isChange ? current : '';
-  document.getElementById('nameModalOverlay').classList.add('open');
-  setTimeout(() => document.getElementById('nameModalInput').focus(), 100);
-}
-window.openNameModal = openNameModal;
-
-function confirmName() {
-  const val = document.getElementById('nameModalInput').value.trim();
-  if (!val) { document.getElementById('nameModalInput').style.borderColor='var(--red-accent)'; return; }
-  localStorage.setItem(NAME_STORAGE_KEY, val);
-  document.getElementById('nameInput').value = val;
-  document.getElementById('nameDisplay').textContent = val;
-  document.getElementById('nameModalOverlay').classList.remove('open');
-  // Re-render so canSee/canEdit filters apply with the new name
-  buildCal(); renderEntries(); updateStats();
-  showToast(`Name gespeichert: ${val}`);
-}
-window.confirmName = confirmName;
-
-function loadSavedName() {
-  const saved = localStorage.getItem(NAME_STORAGE_KEY);
-  if (saved) {
-    document.getElementById('nameInput').value = saved;
-    document.getElementById('nameDisplay').textContent = saved;
-    return true;
-  }
-  return false;
-}
-
-// ── Init: load active month from Firebase first, then entries ──
+// ── Init ──
 (async () => {
-  try {
-    const snap = await get(ref(db, 'activeMonth'));
-    if (snap.exists()) {
-      const {year, month} = snap.val();
-      MONTH = {year, month, label: MONTH_LABELS[month-1]};
-    }
-  } catch(e) {}
-  document.getElementById('pageTitle').textContent=`Verfügbarkeitsplaner — ${MONTH.label} ${MONTH.year}`;
-  document.title=`Verfügbarkeitsplaner — ${MONTH.label} ${MONTH.year}`;
-  document.getElementById('adminMonth').value=String(MONTH.month);
-  document.getElementById('adminYear').value=String(MONTH.year);
-  // Attach filter listeners
+  updateMonthNavLabel();
   document.getElementById('filterType').addEventListener('change', ()=>renderEntries());
   document.getElementById('filterName').addEventListener('input', ()=>renderEntries());
-  // Check if already authenticated this session
   if (sessionStorage.getItem(PW_STORAGE_KEY) === '1') {
     unlockApp();
   }
-  // else pw modal stays open (it starts open by default)
   loadEntries();
 })();
 
