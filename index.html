@@ -1013,7 +1013,7 @@ function buildTimeTrack(trackId, hoverId, rulerHint, slotsListId, slotsArr, mode
     // Mitte (move)
     el.style.cursor='grab';
     el.onmousedown=e=>{
-      if(e.target===lh||e.target===rh)return;
+      if(e.target.classList.contains('slot-resize-handle')||e.target.closest('.slot-resize-handle'))return;
       e.stopPropagation();e.preventDefault();
       const rect=track.getBoundingClientRect();
       const duration=sl.end-sl.start;
@@ -1045,8 +1045,11 @@ function buildTimeTrack(trackId, hoverId, rulerHint, slotsListId, slotsArr, mode
   }
 
   // Drag auf leere Schiene → neuen Slot setzen (ersetzt alten)
+  // Nicht feuern wenn man auf den Slot selbst oder seine Handles klickt
   track.onmousedown=e=>{
-    if(e.button!==0||e.target.classList.contains('slot-resize-handle'))return;
+    if(e.button!==0)return;
+    if(e.target.classList.contains('slot-resize-handle'))return;
+    if(e.target.classList.contains('time-track-slot')||e.target.closest('.time-track-slot'))return;
     e.preventDefault();
     const rect=track.getBoundingClientRect();
     const pct=(e.clientX-rect.left)/rect.width;
