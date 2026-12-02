@@ -93,21 +93,46 @@
   .modal h2{font-size:17px;font-weight:600;margin-bottom:4px}
   .modal-subtitle{font-size:12px;color:var(--text-muted);margin-bottom:1.25rem}
   .modal-section-label,.edit-field-label{font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px}
-  /* Grund (Reason) */
-  .reason-wrap{margin-bottom:1.25rem}
-  .reason-suggestions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-  .reason-chip{padding:5px 11px;border-radius:20px;font-size:12px;font-weight:500;border:1px solid var(--border-strong);background:var(--surface);color:var(--text-muted);cursor:pointer;transition:background 0.1s,color 0.1s,border-color 0.1s}
-  .reason-chip:hover{background:var(--red-bg);color:var(--red-text);border-color:var(--red-border)}
-  .reason-chip.selected{background:var(--red-bg);color:var(--red-text);border-color:var(--red-border)}
-  .reason-input{width:100%;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none}
-  .reason-input:focus{border-color:#888}
-  .reason-optional{font-size:11px;color:var(--text-hint);margin-top:5px}
+  /* Grund (Reason) — grosse Chips oben */
+  .reason-section{margin-bottom:1.25rem;padding:12px 14px;border-radius:var(--radius-sm);border:2px solid var(--red-border);background:var(--red-bg)}
+  .reason-section-label{font-size:12px;font-weight:700;color:var(--red-text);letter-spacing:0.04em;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+  .reason-chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+  .reason-chip{padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;border:1.5px solid var(--border-strong);background:var(--surface);color:var(--text-muted);cursor:pointer;transition:background 0.1s,color 0.1s,border-color 0.1s,transform 0.08s;user-select:none}
+  .reason-chip:hover{background:#fce8e8;color:var(--red-text);border-color:var(--red-border);transform:translateY(-1px)}
+  .reason-chip.selected{background:var(--red-text);color:#fff;border-color:var(--red-text);transform:translateY(-1px)}
+  .reason-chip.selected-approved{background:var(--yellow-accent);color:#fff;border-color:var(--yellow-accent);transform:translateY(-1px)}
+  .reason-free-input{width:100%;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--red-border);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none;margin-top:4px}
+  .reason-free-input:focus{border-color:var(--red-accent)}
+  .reason-no-warn{font-size:12px;color:var(--red-text);font-weight:500;padding:6px 10px;border-radius:var(--radius-sm);background:#fde8e8;border:1px solid var(--red-border);display:none;margin-top:6px}
+  .reason-no-warn.show{display:block}
   /* Allday / Slots */
   .allday-btn,.edit-allday-btn{width:100%;padding:9px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;color:var(--text);margin-bottom:0.75rem;transition:background 0.12s}
-  .allday-btn{margin-bottom:1rem}
+  .allday-btn{margin-bottom:0.75rem}
   .allday-btn.sel-u,.edit-allday-btn.sel-u{background:var(--red-bg);border-color:var(--red-border);color:var(--red-text)}
   .allday-btn.sel-w,.edit-allday-btn.sel-w{background:var(--green-bg);border-color:var(--green-border);color:var(--green-text)}
-  .slot-grid,.edit-slot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:1.25rem}
+  /* Zeitschiene */
+  .time-track-wrap{margin-bottom:1.25rem;user-select:none}
+  .time-track-ruler{display:flex;justify-content:space-between;padding:0 0 3px;font-size:10px;color:var(--text-hint);font-family:'DM Mono',monospace}
+  .time-track{position:relative;height:36px;background:var(--surface2);border-radius:6px;border:1px solid var(--border-strong);overflow:hidden;cursor:crosshair}
+  .time-track-slot{position:absolute;top:0;bottom:0;border-radius:4px;pointer-events:none;transition:opacity 0.1s}
+  .time-track-slot.type-u{background:var(--red-accent);opacity:0.8}
+  .time-track-slot.type-w{background:var(--green-accent);opacity:0.8}
+  .time-track-slot.type-approved{background:var(--yellow-accent);opacity:0.9}
+  .time-track-hover{position:absolute;top:0;bottom:0;background:rgba(0,0,0,0.12);border-radius:4px;pointer-events:none;display:none}
+  .time-slots-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .time-slot-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:500;cursor:default}
+  .time-slot-tag.type-u{background:var(--red-bg);color:var(--red-text);border:1px solid var(--red-border)}
+  .time-slot-tag.type-w{background:var(--green-bg);color:var(--green-text);border:1px solid var(--green-border)}
+  .time-slot-del{background:none;border:none;cursor:pointer;font-size:13px;line-height:1;color:inherit;opacity:0.6;padding:0;font-family:'DM Sans',sans-serif}
+  .time-slot-del:hover{opacity:1}
+  .time-shift-btns{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+  .time-shift-btn{padding:5px 10px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);font-family:'DM Mono',monospace;font-size:11px;cursor:pointer;color:var(--text);transition:background 0.1s;white-space:nowrap}
+  .time-shift-btn:hover{background:var(--surface2)}
+  .time-shift-btn.sel-u{background:var(--red-bg);border-color:var(--red-border);color:var(--red-text)}
+  .time-shift-btn.sel-w{background:var(--green-bg);border-color:var(--green-border);color:var(--green-text)}
+  /* Legacy slot-grid hidden, keep edit-slot-grid */
+  .slot-grid{display:none}
+  .edit-slot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:1.25rem}
   .slot-btn{padding:8px 4px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);font-family:'DM Mono',monospace;font-size:11px;cursor:pointer;color:var(--text);transition:background 0.1s,border-color 0.1s;text-align:center}
   .slot-btn:hover{background:var(--surface2);border-color:var(--border-strong)}
   .slot-btn.sel-u{background:var(--red-bg);border-color:var(--red-border);color:var(--red-text)}
@@ -330,23 +355,28 @@
     <button class="modal-close" onclick="closeModal()">×</button>
     <h2 id="modalTitle">Tag wählen</h2>
     <div class="modal-subtitle" id="modalSubtitle"></div>
-    <!-- Reason (only for unavail) -->
+    <!-- Reason (only for unavail) — OBEN, prominent -->
     <div id="reasonSection" style="display:none">
-      <div class="modal-section-label">Grund <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-hint)">(optional)</span></div>
-      <div class="reason-wrap">
-        <div class="reason-suggestions" id="reasonSuggestions"></div>
-        <input type="text" class="reason-input" id="reasonInput" placeholder="Oder eigenen Grund eingeben...">
+      <div class="reason-section">
+        <div class="reason-section-label">🚫 Grund der Abwesenheit</div>
+        <div class="reason-chips" id="reasonChips"></div>
+        <input type="text" class="reason-free-input" id="reasonInput" placeholder="Anderen Grund eingeben...">
+        <div class="reason-no-warn" id="reasonWarn">⚠️ Kein Grund angegeben — trotzdem einreichen?</div>
       </div>
     </div>
-    <div class="modal-section-label">Zeitraum</div>
+    <!-- Zeitraum -->
+    <div class="modal-section-label" style="margin-top:0.75rem">Zeitraum</div>
     <button class="allday-btn" id="allDayBtn" onclick="toggleAllDay()">Ganzer Tag</button>
-    <div class="slot-grid" id="slotGrid"></div>
-    <div class="modal-section-label">Eigene Zeit</div>
-    <div class="custom-time-row">
-      <input type="text" id="customTimeInput" class="custom-time-input" placeholder='z.B. "ab 13:00"' autocomplete="off" onkeydown="if(event.key==='Enter')addCustomTag()">
-      <button class="custom-time-add" onclick="addCustomTag()">+ Hinzufügen</button>
+    <!-- Schicht-Schnellauswahl -->
+    <div class="time-shift-btns" id="shiftBtns"></div>
+    <!-- Visuelle Zeitschiene -->
+    <div class="time-track-wrap" id="timeTrackWrap">
+      <div class="time-track-ruler" id="timeRuler"></div>
+      <div class="time-track" id="timeTrack">
+        <div class="time-track-hover" id="timeHover"></div>
+      </div>
+      <div class="time-slots-list" id="timeSlotsList"></div>
     </div>
-    <div id="customTagList" class="custom-tag-list"></div>
     <div class="modal-section-label">Notiz <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-hint)">(optional)</span></div>
     <textarea class="note-input" id="noteInput" rows="2" placeholder="z.B. Arzttermin..."></textarea>
     <button class="save-btn" onclick="saveEntry()">Speichern</button>
@@ -359,23 +389,25 @@
     <button class="modal-close" onclick="closeMultiModal()">×</button>
     <h2 id="multiModalTitle">Mehrere Tage</h2>
     <div class="multiday-tags" id="multidayTagList"></div>
-    <!-- Reason (only for unavail) -->
+    <!-- Reason (only for unavail) — OBEN -->
     <div id="multiReasonSection" style="display:none">
-      <div class="modal-section-label">Grund <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-hint)">(optional)</span></div>
-      <div class="reason-wrap">
-        <div class="reason-suggestions" id="multiReasonSuggestions"></div>
-        <input type="text" class="reason-input" id="multiReasonInput" placeholder="Oder eigenen Grund eingeben...">
+      <div class="reason-section">
+        <div class="reason-section-label">🚫 Grund der Abwesenheit</div>
+        <div class="reason-chips" id="multiReasonChips"></div>
+        <input type="text" class="reason-free-input" id="multiReasonInput" placeholder="Anderen Grund eingeben...">
+        <div class="reason-no-warn" id="multiReasonWarn">⚠️ Kein Grund angegeben — trotzdem einreichen?</div>
       </div>
     </div>
-    <div class="modal-section-label">Zeitraum</div>
+    <div class="modal-section-label" style="margin-top:0.75rem">Zeitraum</div>
     <button class="allday-btn" id="multiAllDayBtn" onclick="multiToggleAllDay()">Ganzer Tag</button>
-    <div class="slot-grid" id="multiSlotGrid"></div>
-    <div class="modal-section-label">Eigene Zeit</div>
-    <div class="custom-time-row">
-      <input type="text" id="multiCustomInput" class="custom-time-input" placeholder='z.B. "ab 13:00"' autocomplete="off" onkeydown="if(event.key==='Enter')multiAddCustomTag()">
-      <button class="custom-time-add" onclick="multiAddCustomTag()">+ Hinzufügen</button>
+    <div class="time-shift-btns" id="multiShiftBtns"></div>
+    <div class="time-track-wrap" id="multiTimeTrackWrap">
+      <div class="time-track-ruler" id="multiTimeRuler"></div>
+      <div class="time-track" id="multiTimeTrack">
+        <div class="time-track-hover" id="multiTimeHover"></div>
+      </div>
+      <div class="time-slots-list" id="multiTimeSlotsList"></div>
     </div>
-    <div id="multiCustomTagList" class="custom-tag-list"></div>
     <div class="modal-section-label">Notiz <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-hint)">(optional)</span></div>
     <textarea class="note-input" id="multiNoteInput" rows="2" placeholder="Gilt für alle ausgewählten Tage..."></textarea>
     <button class="save-btn" onclick="saveMultiEntry()">Für alle Tage speichern</button>
@@ -391,10 +423,10 @@
     <input type="text" class="edit-input" id="editName" readonly style="background:var(--surface2);color:var(--text-muted)">
     <!-- Edit reason -->
     <div id="editReasonSection" style="display:none">
-      <div class="edit-field-label">Grund <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-hint)">(optional)</span></div>
-      <div class="reason-wrap">
-        <div class="reason-suggestions" id="editReasonSuggestions"></div>
-        <input type="text" class="reason-input" id="editReasonInput" placeholder="Oder eigenen Grund eingeben...">
+      <div class="reason-section">
+        <div class="reason-section-label">🚫 Grund der Abwesenheit</div>
+        <div class="reason-chips" id="editReasonChips"></div>
+        <input type="text" class="reason-free-input" id="editReasonInput" placeholder="Anderen Grund eingeben...">
       </div>
     </div>
     <div class="edit-field-label">Zeitraum</div>
@@ -496,8 +528,28 @@ const APPROVED_REASONS = ['Urlaub genehmigt','Uni'];
 // ══════════════════════════════════════════════
 const MONTH_LABELS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const SHORT_LABELS  = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+// Legacy slots kept for edit modal & existing data display
 const SLOTS = ['05:45 – 14:15','09:00 – 17:30','14:45 - 23:15'];
+const SHIFT_LABELS = ['05:45 – 14:15','09:00 – 17:30','14:45 – 23:15'];
 const WDAYS = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+// Zeitschiene: 6:00 – 24:00 (18 Stunden)
+const TRACK_START = 6, TRACK_END = 24;
+
+// Schicht → Stunden als [start, end] Dezimal
+function shiftToHours(label){
+  const m=label.match(/(\d+):(\d+)\s*[–-]\s*(\d+):(\d+)/);
+  if(!m)return null;
+  return[parseInt(m[1])+parseInt(m[2])/60,parseInt(m[3])+parseInt(m[4])/60];
+}
+function hoursToPercent(h){return Math.max(0,Math.min(100,(h-TRACK_START)/(TRACK_END-TRACK_START)*100));}
+function minutesToLabel(h){const hh=Math.floor(h),mm=Math.round((h-hh)*60);return`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;}
+function labelToHours(s){const p=s.match(/(\d+):(\d+)/);return p?parseInt(p[1])+parseInt(p[2])/60:null;}
+function slotLabel(start,end){return`${minutesToLabel(start)} – ${minutesToLabel(end)}`;}
+
+// Time-track state per modal-instance key
+// timeSlots: [{start, end, label}]
+let timeSlots=[], multiTimeSlots=[];
+let trackDragging=null; // {trackId, startX, startH}
 
 const app = initializeApp(firebaseConfig);
 const db  = getDatabase(app);
@@ -523,7 +575,7 @@ let appUnlocked = false;
 
 // Single-day modal
 let openDay=null, openMonth='main';
-let selSlots=new Set(), allDay=false, customTags=[], reasonVal='';
+let selSlots=new Set(), allDay=false, customTags=[], reasonVal='', editReasonVal='';
 
 // Multi-day selection
 let selectedDays = []; // [{day, month}]
@@ -803,25 +855,140 @@ function updateStats(){
 // ══════════════════════════════════════════════
 //  Reason helpers
 // ══════════════════════════════════════════════
-function buildReasonSuggestions(containerId,inputId,stateVar,setter){
-  const c=document.getElementById(containerId);
-  c.innerHTML=REASON_SUGGESTIONS.map(r=>`<button class="reason-chip${stateVar===r?' selected':''}" onclick="${setter}('${r}')">${r}</button>`).join('');
+function buildReasonChips(containerId, currentVal, setter){
+  const c=document.getElementById(containerId);if(!c)return;
+  c.innerHTML=REASON_SUGGESTIONS.map(r=>{
+    const isAppr=APPROVED_REASONS.includes(r);
+    const selCls=currentVal===r?(isAppr?'selected-approved':'selected'):'';
+    return `<button class="reason-chip ${selCls}" onclick="${setter}('${r}')">${r}</button>`;
+  }).join('');
+}
+function getEffectiveReason(inputId, stateVal){
+  const inp=document.getElementById(inputId);
+  const typed=inp?inp.value.trim():'';
+  return typed||stateVal||'';
 }
 function setReason(r){
   reasonVal=(reasonVal===r)?'':r;
-  document.getElementById('reasonInput').value=reasonVal===''?'':reasonVal;
-  buildReasonSuggestions('reasonSuggestions','reasonInput',reasonVal,'setReason');
+  document.getElementById('reasonInput').value='';
+  document.getElementById('reasonWarn').classList.remove('show');
+  buildReasonChips('reasonChips',reasonVal,'setReason');
 }
 function setMultiReason(r){
   multiReasonVal=(multiReasonVal===r)?'':r;
-  document.getElementById('multiReasonInput').value=multiReasonVal===''?'':multiReasonVal;
-  buildReasonSuggestions('multiReasonSuggestions','multiReasonInput',multiReasonVal,'setMultiReason');
+  document.getElementById('multiReasonInput').value='';
+  document.getElementById('multiReasonWarn').classList.remove('show');
+  buildReasonChips('multiReasonChips',multiReasonVal,'setMultiReason');
 }
 function setEditReason(r){
-  document.getElementById('editReasonInput').value=r;
-  document.querySelectorAll('#editReasonSuggestions .reason-chip').forEach(c=>{c.classList.toggle('selected',c.textContent===r);});
+  editReasonVal=(editReasonVal===r)?'':r;
+  document.getElementById('editReasonInput').value='';
+  buildReasonChips('editReasonChips',editReasonVal,'setEditReason');
 }
 window.setReason=setReason;window.setMultiReason=setMultiReason;window.setEditReason=setEditReason;
+
+// ══════════════════════════════════════════════
+//  Zeitschiene (Time track)
+// ══════════════════════════════════════════════
+function buildTimeTrack(trackId, hoverId, rulerHint, slotsListId, slotsArr, modeType, shiftBtnsId){
+  const track=document.getElementById(trackId);
+  const hover=document.getElementById(hoverId);
+  if(!track)return;
+  // Ruler ticks
+  const ruler=document.getElementById(rulerHint);
+  if(ruler){
+    const ticks=[];
+    for(let h=TRACK_START;h<=TRACK_END;h+=3)ticks.push(`<span>${h}:00</span>`);
+    ruler.innerHTML=ticks.join('');
+  }
+  // Schicht-Buttons
+  const shiftC=document.getElementById(shiftBtnsId);
+  if(shiftC){
+    shiftC.innerHTML=SHIFT_LABELS.map(s=>{
+      const hours=shiftToHours(s);
+      const active=hours&&slotsArr.some(sl=>Math.abs(sl.start-hours[0])<0.1&&Math.abs(sl.end-hours[1])<0.1);
+      return`<button class="time-shift-btn${active?(modeType==='unavail'?' sel-u':' sel-w'):''}" onclick="toggleShift('${trackId}','${hoverId}','${rulerHint}','${slotsListId}','${shiftBtnsId}','${s}')">${s} Uhr</button>`;
+    }).join('');
+  }
+  renderTrackSlots(trackId, slotsListId, slotsArr, modeType, shiftBtnsId, hoverId, rulerHint);
+  // Drag to add
+  let dragStart=null;
+  track.onmousedown=e=>{
+    if(e.button!==0)return;
+    e.preventDefault();
+    const rect=track.getBoundingClientRect();
+    const pct=(e.clientX-rect.left)/rect.width;
+    dragStart=TRACK_START+pct*(TRACK_END-TRACK_START);
+    hover.style.display='block';
+    const onMove=ev=>{
+      const p=(ev.clientX-rect.left)/rect.width;
+      const h=TRACK_START+p*(TRACK_END-TRACK_START);
+      const s=Math.min(dragStart,h),en=Math.max(dragStart,h);
+      hover.style.left=hoursToPercent(s)+'%';
+      hover.style.width=(hoursToPercent(en)-hoursToPercent(s))+'%';
+    };
+    const onUp=ev=>{
+      document.removeEventListener('mousemove',onMove);
+      document.removeEventListener('mouseup',onUp);
+      hover.style.display='none';
+      const p=Math.max(0,Math.min(1,(ev.clientX-rect.left)/rect.width));
+      const h=TRACK_START+p*(TRACK_END-TRACK_START);
+      let s=Math.min(dragStart,h),en=Math.max(dragStart,h);
+      // Snap to 15min
+      s=Math.round(s*4)/4;en=Math.round(en*4)/4;
+      if(en-s<0.25)return; // too small
+      s=Math.max(TRACK_START,s);en=Math.min(TRACK_END,en);
+      slotsArr.push({start:s,end:en,label:slotLabel(s,en)});
+      buildTimeTrack(trackId,hoverId,rulerHint,slotsListId,slotsArr,modeType,shiftBtnsId);
+    };
+    document.addEventListener('mousemove',onMove);
+    document.addEventListener('mouseup',onUp);
+  };
+}
+
+function renderTrackSlots(trackId, slotsListId, slotsArr, modeType, shiftBtnsId, hoverId, rulerHint){
+  const track=document.getElementById(trackId);if(!track)return;
+  // remove old slot elements
+  track.querySelectorAll('.time-track-slot').forEach(el=>el.remove());
+  const cls=APPROVED_REASONS.includes(slotsArr._reason||'')?'type-approved':modeType==='unavail'?'type-u':'type-w';
+  slotsArr.forEach(sl=>{
+    const el=document.createElement('div');el.className='time-track-slot '+cls;
+    el.style.left=hoursToPercent(sl.start)+'%';
+    el.style.width=(hoursToPercent(sl.end)-hoursToPercent(sl.start))+'%';
+    track.appendChild(el);
+  });
+  const list=document.getElementById(slotsListId);if(!list)return;
+  const tagCls=modeType==='unavail'?'type-u':'type-w';
+  list.innerHTML=slotsArr.map((sl,i)=>{
+    const fnName=slotsListId.startsWith('multi')?`multiRemoveTimeSlot(${i})`:`removeTimeSlot(${i})`;
+    return`<span class="time-slot-tag ${tagCls}">${sl.label} Uhr<button class="time-slot-del" onclick="${fnName}">×</button></span>`;
+  }).join('');
+  // refresh shift buttons
+  const shiftC=document.getElementById(shiftBtnsId);if(shiftC){
+    shiftC.querySelectorAll('.time-shift-btn').forEach(btn=>{
+      const hours=shiftToHours(btn.textContent.replace(' Uhr',''));
+      const active=hours&&slotsArr.some(sl=>Math.abs(sl.start-hours[0])<0.1&&Math.abs(sl.end-hours[1])<0.1);
+      btn.className='time-shift-btn'+(active?(modeType==='unavail'?' sel-u':' sel-w'):'');
+    });
+  }
+}
+
+function toggleShift(trackId,hoverId,rulerHint,slotsListId,shiftBtnsId,label){
+  const slotsArr=slotsListId.startsWith('multi')?multiTimeSlots:timeSlots;
+  const hours=shiftToHours(label);if(!hours)return;
+  const idx=slotsArr.findIndex(sl=>Math.abs(sl.start-hours[0])<0.1&&Math.abs(sl.end-hours[1])<0.1);
+  if(idx>=0)slotsArr.splice(idx,1);
+  else slotsArr.push({start:hours[0],end:hours[1],label:slotLabel(hours[0],hours[1])});
+  buildTimeTrack(trackId,hoverId,rulerHint,slotsListId,slotsArr,mode,shiftBtnsId);
+}
+window.toggleShift=toggleShift;
+
+function removeTimeSlot(i){timeSlots.splice(i,1);refreshSingleTrack();}
+function multiRemoveTimeSlot(i){multiTimeSlots.splice(i,1);refreshMultiTrack();}
+window.removeTimeSlot=removeTimeSlot;window.multiRemoveTimeSlot=multiRemoveTimeSlot;
+
+function refreshSingleTrack(){buildTimeTrack('timeTrack','timeHover','timeRuler','timeSlotsList',timeSlots,mode,'shiftBtns');}
+function refreshMultiTrack(){buildTimeTrack('multiTimeTrack','multiTimeHover','multiTimeRuler','multiTimeSlotsList',multiTimeSlots,mode,'multiShiftBtns');}
 
 // ══════════════════════════════════════════════
 //  Single-day modal
@@ -830,18 +997,18 @@ function openModal(day,month){
   if(!currentUserName){openLoginModal(false);return;}
   if(selectedDays.length>1){openMultiModal();return;}
   month=month||'main';openDay=day;openMonth=month;
-  selSlots=new Set();allDay=false;customTags=[];reasonVal='';
+  timeSlots=[];allDay=false;reasonVal='';
   document.getElementById('noteInput').value='';
-  document.getElementById('customTimeInput').value='';
   document.getElementById('reasonInput').value='';
-  renderCustomTags();
+  document.getElementById('reasonWarn').classList.remove('show');
   const dow=slotToDate(month,day).getDay();
   document.getElementById('modalTitle').textContent=`${WDAYS[dow]}, ${dayLabel(month,day)} ${MONTH.year}`;
   document.getElementById('modalSubtitle').textContent='';
   const isUnavail=mode==='unavail';
   document.getElementById('reasonSection').style.display=isUnavail?'block':'none';
-  if(isUnavail)buildReasonSuggestions('reasonSuggestions','reasonInput',reasonVal,'setReason');
-  updateAllDayBtn();renderSlots();
+  if(isUnavail)buildReasonChips('reasonChips',reasonVal,'setReason');
+  updateAllDayBtn();
+  buildTimeTrack('timeTrack','timeHover','timeRuler','timeSlotsList',timeSlots,mode,'shiftBtns');
   document.getElementById('modalOverlay').classList.add('open');
 }
 window.openModal=openModal;
@@ -849,26 +1016,32 @@ function closeModal(){document.getElementById('modalOverlay').classList.remove('
 window.closeModal=closeModal;
 function overlayClick(e){if(e.target===document.getElementById('modalOverlay'))closeModal();}
 window.overlayClick=overlayClick;
-function toggleAllDay(){allDay=!allDay;if(allDay)selSlots.clear();updateAllDayBtn();renderSlots();}
+function toggleAllDay(){
+  allDay=!allDay;
+  if(allDay){timeSlots=[];}
+  updateAllDayBtn();
+  document.getElementById('timeTrackWrap').style.opacity=allDay?'0.4':'1';
+  document.getElementById('timeTrackWrap').style.pointerEvents=allDay?'none':'';
+  document.getElementById('shiftBtns').style.opacity=allDay?'0.4':'1';
+  document.getElementById('shiftBtns').style.pointerEvents=allDay?'none':'';
+  refreshSingleTrack();
+}
 window.toggleAllDay=toggleAllDay;
 function updateAllDayBtn(){const btn=document.getElementById('allDayBtn');btn.className='allday-btn'+(allDay?(mode==='unavail'?' sel-u':' sel-w'):'');btn.textContent=allDay?'✓ Ganzer Tag':'Ganzer Tag';}
-function renderSlots(){
-  const grid=document.getElementById('slotGrid');grid.innerHTML='';
-  SLOTS.forEach(s=>{const btn=document.createElement('button');btn.className='slot-btn'+(selSlots.has(s)?(mode==='unavail'?' sel-u':' sel-w'):'');btn.textContent=s+' Uhr';btn.onclick=()=>{allDay=false;updateAllDayBtn();selSlots.has(s)?selSlots.delete(s):selSlots.add(s);renderSlots();};grid.appendChild(btn);});
-}
-function addCustomTag(){const input=document.getElementById('customTimeInput'),val=input.value.trim();if(!val)return;if(!customTags.includes(val))customTags.push(val);input.value='';allDay=false;updateAllDayBtn();renderSlots();renderCustomTags();input.focus();}
-window.addCustomTag=addCustomTag;
-function removeCustomTag(i){customTags.splice(i,1);renderCustomTags();}
-window.removeCustomTag=removeCustomTag;
-function renderCustomTags(){const list=document.getElementById('customTagList'),cls=mode==='unavail'?'tag-u':'tag-w';list.innerHTML=customTags.map((t,i)=>`<span class="custom-tag ${cls}">${t}<button class="custom-tag-del" onclick="removeCustomTag(${i})">×</button></span>`).join('');}
 
 async function saveEntry(){
   if(!currentUserName){alert('Bitte zuerst einloggen!');return;}
-  if(!allDay&&selSlots.size===0&&customTags.length===0){alert('Bitte einen Zeitslot oder "Ganzer Tag" auswählen!');return;}
+  if(!allDay&&timeSlots.length===0){alert('Bitte einen Zeitraum auswählen oder "Ganzer Tag" wählen!');return;}
   const name=currentUserName;
-  const reason=(document.getElementById('reasonInput').value.trim())||reasonVal||'';
+  const reason=getEffectiveReason('reasonInput',reasonVal);
+  // Grund-Warnung bei Nicht verfügbar ohne Grund
+  if(mode==='unavail'&&!reason){
+    const warn=document.getElementById('reasonWarn');
+    if(!warn.classList.contains('show')){warn.classList.add('show');return;}
+    // zweites Klicken = trotzdem speichern
+  }
   const note=document.getElementById('noteInput').value.trim();
-  const newSlots=allDay?[]:[...Array.from(selSlots),...customTags];
+  const newSlots=allDay?[]:timeSlots.map(sl=>sl.label);
   const existing=entries.find(e=>(e.month||'main')===openMonth&&e.day===openDay&&e.type===mode&&e.name.toLowerCase()===name.toLowerCase());
   if(existing){
     if(allDay){existing.allDay=true;existing.slots=[];}
@@ -894,21 +1067,24 @@ window.saveEntry=saveEntry;
 function openMultiModal(){
   if(!currentUserName){openLoginModal(false);return;}
   if(selectedDays.length===0)return;
-  multiSelSlots=new Set();multiAllDay=false;multiCustomTags=[];multiReasonVal='';
+  multiTimeSlots=[];multiAllDay=false;multiReasonVal='';
   document.getElementById('multiNoteInput').value='';
-  document.getElementById('multiCustomInput').value='';
   document.getElementById('multiReasonInput').value='';
+  document.getElementById('multiReasonWarn').classList.remove('show');
   const isUnavail=mode==='unavail';
   document.getElementById('multiReasonSection').style.display=isUnavail?'block':'none';
-  if(isUnavail)buildReasonSuggestions('multiReasonSuggestions','multiReasonInput',multiReasonVal,'setMultiReason');
+  if(isUnavail)buildReasonChips('multiReasonChips',multiReasonVal,'setMultiReason');
   document.getElementById('multiModalTitle').textContent=`${selectedDays.length} Tage auf einmal`;
-  // show day tags
   const sorted=[...selectedDays].sort((a,b)=>{const ma=a.month==='main'?0:1,mb=b.month==='main'?0:1;return ma-mb||a.day-b.day;});
   document.getElementById('multidayTagList').innerHTML=sorted.map(({day,month})=>{
     const dow=slotToDate(month,day).getDay();
     return `<span class="multiday-tag">${WDAYS[dow]}, ${dayLabel(month,day)}</span>`;
   }).join('');
-  multiUpdateAllDayBtn();multiRenderSlots();multiRenderCustomTags();
+  // reset save button
+  const saveBtn=document.querySelector('#multiModalOverlay .save-btn');
+  if(saveBtn){saveBtn.textContent='Für alle Tage speichern';saveBtn.onclick=()=>saveMultiEntry();}
+  multiUpdateAllDayBtn();
+  buildTimeTrack('multiTimeTrack','multiTimeHover','multiTimeRuler','multiTimeSlotsList',multiTimeSlots,mode,'multiShiftBtns');
   document.getElementById('multiModalOverlay').classList.add('open');
 }
 window.openMultiModal=openMultiModal;
@@ -916,26 +1092,30 @@ function closeMultiModal(){document.getElementById('multiModalOverlay').classLis
 window.closeMultiModal=closeMultiModal;
 function multiOverlayClick(e){if(e.target===document.getElementById('multiModalOverlay'))closeMultiModal();}
 window.multiOverlayClick=multiOverlayClick;
-function multiToggleAllDay(){multiAllDay=!multiAllDay;if(multiAllDay)multiSelSlots.clear();multiUpdateAllDayBtn();multiRenderSlots();}
+function multiToggleAllDay(){
+  multiAllDay=!multiAllDay;
+  if(multiAllDay){multiTimeSlots=[];}
+  multiUpdateAllDayBtn();
+  document.getElementById('multiTimeTrackWrap').style.opacity=multiAllDay?'0.4':'1';
+  document.getElementById('multiTimeTrackWrap').style.pointerEvents=multiAllDay?'none':'';
+  document.getElementById('multiShiftBtns').style.opacity=multiAllDay?'0.4':'1';
+  document.getElementById('multiShiftBtns').style.pointerEvents=multiAllDay?'none':'';
+  refreshMultiTrack();
+}
 window.multiToggleAllDay=multiToggleAllDay;
 function multiUpdateAllDayBtn(){const btn=document.getElementById('multiAllDayBtn');btn.className='allday-btn'+(multiAllDay?(mode==='unavail'?' sel-u':' sel-w'):'');btn.textContent=multiAllDay?'✓ Ganzer Tag':'Ganzer Tag';}
-function multiRenderSlots(){
-  const grid=document.getElementById('multiSlotGrid');grid.innerHTML='';
-  SLOTS.forEach(s=>{const btn=document.createElement('button');btn.className='slot-btn'+(multiSelSlots.has(s)?(mode==='unavail'?' sel-u':' sel-w'):'');btn.textContent=s+' Uhr';btn.onclick=()=>{multiAllDay=false;multiUpdateAllDayBtn();multiSelSlots.has(s)?multiSelSlots.delete(s):multiSelSlots.add(s);multiRenderSlots();};grid.appendChild(btn);});
-}
-function multiAddCustomTag(){const input=document.getElementById('multiCustomInput'),val=input.value.trim();if(!val)return;if(!multiCustomTags.includes(val))multiCustomTags.push(val);input.value='';multiAllDay=false;multiUpdateAllDayBtn();multiRenderSlots();multiRenderCustomTags();input.focus();}
-window.multiAddCustomTag=multiAddCustomTag;
-function multiRemoveCustomTag(i){multiCustomTags.splice(i,1);multiRenderCustomTags();}
-window.multiRemoveCustomTag=multiRemoveCustomTag;
-function multiRenderCustomTags(){const list=document.getElementById('multiCustomTagList'),cls=mode==='unavail'?'tag-u':'tag-w';list.innerHTML=multiCustomTags.map((t,i)=>`<span class="custom-tag ${cls}">${t}<button class="custom-tag-del" onclick="multiRemoveCustomTag(${i})">×</button></span>`).join('');}
 
 async function saveMultiEntry(){
   if(!currentUserName){alert('Bitte zuerst einloggen!');return;}
-  if(!multiAllDay&&multiSelSlots.size===0&&multiCustomTags.length===0){alert('Bitte einen Zeitslot oder "Ganzer Tag" auswählen!');return;}
+  if(!multiAllDay&&multiTimeSlots.length===0){alert('Bitte einen Zeitraum auswählen oder "Ganzer Tag" wählen!');return;}
   const name=currentUserName;
-  const reason=(document.getElementById('multiReasonInput').value.trim())||multiReasonVal||'';
+  const reason=getEffectiveReason('multiReasonInput',multiReasonVal);
+  if(mode==='unavail'&&!reason){
+    const warn=document.getElementById('multiReasonWarn');
+    if(!warn.classList.contains('show')){warn.classList.add('show');return;}
+  }
   const note=document.getElementById('multiNoteInput').value.trim();
-  const newSlots=multiAllDay?[]:[...Array.from(multiSelSlots),...multiCustomTags];
+  const newSlots=multiAllDay?[]:multiTimeSlots.map(sl=>sl.label);
   setLoading(true);
   let saved=0;
   for(const {day,month} of selectedDays){
@@ -984,34 +1164,33 @@ window.deleteAllSelected=deleteAllSelected;
 // ── Alle bearbeiten (nur Grund/Notiz) ──
 function openMultiEditModal(){
   if(!currentUserName)return;
-  // We reuse the multi modal but set it to edit-mode
-  multiSelSlots=new Set();multiAllDay=false;multiCustomTags=[];multiReasonVal='';
+  multiTimeSlots=[];multiAllDay=false;multiReasonVal='';
   document.getElementById('multiNoteInput').value='';
-  document.getElementById('multiCustomInput').value='';
   document.getElementById('multiReasonInput').value='';
+  document.getElementById('multiReasonWarn').classList.remove('show');
   const isUnavail=mode==='unavail';
   document.getElementById('multiReasonSection').style.display=isUnavail?'block':'none';
-  if(isUnavail)buildReasonSuggestions('multiReasonSuggestions','multiReasonInput',multiReasonVal,'setMultiReason');
+  if(isUnavail)buildReasonChips('multiReasonChips',multiReasonVal,'setMultiReason');
   document.getElementById('multiModalTitle').textContent=`${selectedDays.length} Tage bearbeiten`;
   const sorted=[...selectedDays].sort((a,b)=>{const ma=a.month==='main'?0:1,mb=b.month==='main'?0:1;return ma-mb||a.day-b.day;});
   document.getElementById('multidayTagList').innerHTML=sorted.map(({day,month})=>{
     const dow=slotToDate(month,day).getDay();
     return `<span class="multiday-tag">${WDAYS[dow]}, ${dayLabel(month,day)}</span>`;
   }).join('');
-  // Change save button text
   const saveBtn=document.querySelector('#multiModalOverlay .save-btn');
   if(saveBtn){saveBtn.textContent='Alle bestehenden Einträge aktualisieren';saveBtn.onclick=()=>saveMultiEdit();}
-  multiUpdateAllDayBtn();multiRenderSlots();multiRenderCustomTags();
+  multiUpdateAllDayBtn();
+  buildTimeTrack('multiTimeTrack','multiTimeHover','multiTimeRuler','multiTimeSlotsList',multiTimeSlots,mode,'multiShiftBtns');
   document.getElementById('multiModalOverlay').classList.add('open');
 }
 window.openMultiEditModal=openMultiEditModal;
 
 async function saveMultiEdit(){
   if(!currentUserName)return;
-  const reason=(document.getElementById('multiReasonInput').value.trim())||multiReasonVal||'';
+  const reason=getEffectiveReason('multiReasonInput',multiReasonVal);
   const note=document.getElementById('multiNoteInput').value.trim();
-  const hasSlots=multiAllDay||multiSelSlots.size>0||multiCustomTags.length>0;
-  const newSlots=multiAllDay?[]:[...Array.from(multiSelSlots),...multiCustomTags];
+  const hasSlots=multiAllDay||multiTimeSlots.length>0;
+  const newSlots=multiAllDay?[]:multiTimeSlots.map(sl=>sl.label);
   setLoading(true);
   let updated=0;
   for(const {day,month} of selectedDays){
@@ -1024,7 +1203,6 @@ async function saveMultiEdit(){
     }
   }
   setLoading(false);
-  // reset save button
   const saveBtn=document.querySelector('#multiModalOverlay .save-btn');
   if(saveBtn){saveBtn.textContent='Für alle Tage speichern';saveBtn.onclick=()=>saveMultiEntry();}
   await writeLog(`${updated} Einträge aktualisiert (Mehrfachauswahl)`,`${selectedDays.length} Tage`);
@@ -1051,9 +1229,9 @@ function openEditModal(id){
   const isUnavail=entry.type==='unavail';
   document.getElementById('editReasonSection').style.display=isUnavail?'block':'none';
   if(isUnavail){
-    document.getElementById('editReasonInput').value=entry.reason||'';
-    const r=entry.reason||'';
-    document.getElementById('editReasonSuggestions').innerHTML=REASON_SUGGESTIONS.map(s=>`<button class="reason-chip${r===s?' selected':''}" onclick="setEditReason('${s}')">${s}</button>`).join('');
+    editReasonVal=entry.reason||'';
+    document.getElementById('editReasonInput').value=editReasonVal;
+    buildReasonChips('editReasonChips',editReasonVal,'setEditReason');
   }
   updateEditAllDayBtn(entry.type);renderEditSlots(entry.type);renderEditCustomTags(entry.type);
   document.getElementById('editModalOverlay').classList.add('open');
@@ -1083,7 +1261,7 @@ async function saveEdit(){
   entry.note=document.getElementById('editNote').value.trim();
   entry.allDay=editAllDay;
   entry.slots=editAllDay?[]:[...Array.from(editSelSlots),...editCustomTags];
-  if(entry.type==='unavail')entry.reason=document.getElementById('editReasonInput').value.trim();
+  if(entry.type==='unavail')entry.reason=getEffectiveReason('editReasonInput',editReasonVal);
   await persistEntry(entry);
   await writeLog('Eintrag bearbeitet',`${entry.name} — ${entry.type==='unavail'?'Nicht verfügbar':'Wunsch'}`);
   buildCal();renderEntries();updateStats();closeEditModal();showToast('Eintrag gespeichert!');
