@@ -117,8 +117,9 @@
   .slot-resize-handle{position:absolute;top:0;bottom:0;width:10px;cursor:ew-resize;z-index:3;background:rgba(255,255,255,0.35);border-radius:3px;opacity:0;transition:opacity .12s;display:flex;align-items:center;justify-content:center}
   .slot-resize-handle::after{content:'';display:block;width:2px;height:12px;background:rgba(255,255,255,0.7);border-radius:1px}
   .time-track-slot:hover .slot-resize-handle{opacity:1}
-  .slot-resize-l{left:0;border-radius:3px 0 0 3px}
-  .slot-resize-r{right:0;border-radius:0 3px 3px 0}
+  .slot-resize-l{left:0;border-radius:3px 0 0 3px;cursor:w-resize}
+  .slot-resize-r{right:0;border-radius:0 3px 3px 0;cursor:e-resize}
+  .time-track-slot{cursor:grab}
   .time-manual-wrap{display:flex;align-items:center;gap:6px;margin-top:8px}
   .time-manual-input{width:72px;padding:5px 7px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);color:var(--text);font-size:13px;text-align:center}
   .time-manual-input:focus{outline:none;border-color:var(--accent)}
@@ -973,53 +974,57 @@ function buildTimeTrack(trackId, hoverId, rulerHint, slotsListId, slotsArr, mode
     el.style.left=hoursToPercent(sl.start)+'%';
     el.style.width=(hoursToPercent(sl.end)-hoursToPercent(sl.start))+'%';
 
-    // Linker Handle (resize start)
     const lh=document.createElement('div');lh.className='slot-resize-handle slot-resize-l';
-    lh.onmousedown=e=>{
-      e.stopPropagation();e.preventDefault();
-      const rect=track.getBoundingClientRect();
-      const onMove=ev=>{
-        const p=Math.max(0,Math.min(1,(ev.clientX-rect.left)/rect.width));
-        let v=Math.round((TRACK_START+p*(TRACK_END-TRACK_START))*4)/4;
-        v=Math.max(TRACK_START,Math.min(sl.end-0.25,v));
-        sl.start=v;sl.label=slotLabel(sl.start,sl.end);
-        el.style.left=hoursToPercent(sl.start)+'%';
-        el.style.width=(hoursToPercent(sl.end)-hoursToPercent(sl.start))+'%';
-        if(fromEl)fromEl.value=hoursToInputVal(sl.start);
-        if(toEl)toEl.value=hoursToInputVal(sl.end);
-      };
-      const onUp=()=>{document.removeEventListener('mousemove',onMove);document.removeEventListener('mouseup',onUp);buildTimeTrack(trackId,hoverId,rulerHint,slotsListId,slotsArr,modeType,shiftBtnsId);};
-      document.addEventListener('mousemove',onMove);document.addEventListener('mouseup',onUp);
-    };
-
-    // Rechter Handle (resize end)
     const rh=document.createElement('div');rh.className='slot-resize-handle slot-resize-r';
-    rh.onmousedown=e=>{
-      e.stopPropagation();e.preventDefault();
-      const rect=track.getBoundingClientRect();
+    el.appendChild(lh);el.appendChild(rh);
+    track.appendChild(el);
+  }
+
+  // Alles über einen einzigen Track-mousedown — Zone bestimmt Aktion
+  track.onmousedown=e=>{
+    if(e.button!==0)return;
+    e.preventDefault();
+    const rect=track.getBoundingClientRect();
+    const sl=slotsArr[0];
+
+    // Klick auf Handle oder Slot-Bereich?
+    const handleEl=e.target.closest('.slot-resize-handle');
+    const slotEl=e.target.closest('.time-track-slot');
+
+    if(handleEl){
+      // Resize: linker oder rechter Handle?
+      const isLeft=handleEl.classList.contains('slot-resize-l');
+      document.body.style.cursor='ew-resize';
       const onMove=ev=>{
         const p=Math.max(0,Math.min(1,(ev.clientX-rect.left)/rect.width));
         let v=Math.round((TRACK_START+p*(TRACK_END-TRACK_START))*4)/4;
-        v=Math.min(TRACK_END,Math.max(sl.start+0.25,v));
-        sl.end=v;sl.label=slotLabel(sl.start,sl.end);
-        el.style.width=(hoursToPercent(sl.end)-hoursToPercent(sl.start))+'%';
+        if(isLeft){
+          sl.start=Math.max(TRACK_START,Math.min(sl.end-0.25,v));
+        } else {
+          sl.end=Math.min(TRACK_END,Math.max(sl.start+0.25,v));
+        }
+        sl.label=slotLabel(sl.start,sl.end);
+        // Visuell direkt updaten ohne rebuild
+        const slotDom=track.querySelector('.time-track-slot');
+        if(slotDom){slotDom.style.left=hoursToPercent(sl.start)+'%';slotDom.style.width=(hoursToPercent(sl.end)-hoursToPercent(sl.start))+'%';}
         if(fromEl)fromEl.value=hoursToInputVal(sl.start);
         if(toEl)toEl.value=hoursToInputVal(sl.end);
       };
-      const onUp=()=>{document.removeEventListener('mousemove',onMove);document.removeEventListener('mouseup',onUp);buildTimeTrack(trackId,hoverId,rulerHint,slotsListId,slotsArr,modeType,shiftBtnsId);};
-      document.addEventListener('mousemove',onMove);document.addEventListener('mouseup',onUp);
-    };
+      const onUp=()=>{
+        document.body.style.cursor='';
+        document.removeEventListener('mousemove',onMove);
+        document.removeEventListener('mouseup',onUp);
+        buildTimeTrack(trackId,hoverId,rulerHint,slotsListId,slotsArr,modeType,shiftBtnsId);
+      };
+      document.addEventListener('mousemove',onMove);
+      document.addEventListener('mouseup',onUp);
 
-    // Mitte (move)
-    el.style.cursor='grab';
-    el.onmousedown=e=>{
-      if(e.target.classList.contains('slot-resize-handle')||e.target.closest('.slot-resize-handle'))return;
-      e.stopPropagation();e.preventDefault();
-      const rect=track.getBoundingClientRect();
+    } else if(slotEl && sl){
+      // Move: ganzen Slot verschieben
       const duration=sl.end-sl.start;
       const startX=e.clientX;
       const startH=sl.start;
-      el.style.cursor='grabbing';
+      document.body.style.cursor='grabbing';
       const onMove=ev=>{
         const dx=ev.clientX-startX;
         const dh=dx/rect.width*(TRACK_END-TRACK_START);
@@ -1027,55 +1032,48 @@ function buildTimeTrack(trackId, hoverId, rulerHint, slotsListId, slotsArr, mode
         newStart=Math.max(TRACK_START,Math.min(TRACK_END-duration,newStart));
         sl.start=newStart;sl.end=Math.round((newStart+duration)*4)/4;
         sl.label=slotLabel(sl.start,sl.end);
-        el.style.left=hoursToPercent(sl.start)+'%';
+        const slotDom=track.querySelector('.time-track-slot');
+        if(slotDom){slotDom.style.left=hoursToPercent(sl.start)+'%';}
         if(fromEl)fromEl.value=hoursToInputVal(sl.start);
         if(toEl)toEl.value=hoursToInputVal(sl.end);
       };
       const onUp=()=>{
-        el.style.cursor='grab';
+        document.body.style.cursor='';
         document.removeEventListener('mousemove',onMove);
         document.removeEventListener('mouseup',onUp);
         buildTimeTrack(trackId,hoverId,rulerHint,slotsListId,slotsArr,modeType,shiftBtnsId);
       };
-      document.addEventListener('mousemove',onMove);document.addEventListener('mouseup',onUp);
-    };
+      document.addEventListener('mousemove',onMove);
+      document.addEventListener('mouseup',onUp);
 
-    el.appendChild(lh);el.appendChild(rh);
-    track.appendChild(el);
-  }
-
-  // Drag auf leere Schiene → neuen Slot setzen (ersetzt alten)
-  // Nicht feuern wenn man auf den Slot selbst oder seine Handles klickt
-  track.onmousedown=e=>{
-    if(e.button!==0)return;
-    if(e.target.classList.contains('slot-resize-handle'))return;
-    if(e.target.classList.contains('time-track-slot')||e.target.closest('.time-track-slot'))return;
-    e.preventDefault();
-    const rect=track.getBoundingClientRect();
-    const pct=(e.clientX-rect.left)/rect.width;
-    let dragStart=TRACK_START+pct*(TRACK_END-TRACK_START);
-    hover.style.display='block';
-    const onMove=ev=>{
-      const p=(ev.clientX-rect.left)/rect.width;
-      const h=TRACK_START+p*(TRACK_END-TRACK_START);
-      const s=Math.min(dragStart,h),en=Math.max(dragStart,h);
-      hover.style.left=hoursToPercent(s)+'%';
-      hover.style.width=(hoursToPercent(en)-hoursToPercent(s))+'%';
-    };
-    const onUp=ev=>{
-      document.removeEventListener('mousemove',onMove);
-      document.removeEventListener('mouseup',onUp);
-      hover.style.display='none';
-      const p=Math.max(0,Math.min(1,(ev.clientX-rect.left)/rect.width));
-      const h=TRACK_START+p*(TRACK_END-TRACK_START);
-      let s=Math.min(dragStart,h),en=Math.max(dragStart,h);
-      s=Math.round(s*4)/4;en=Math.round(en*4)/4;
-      if(en-s<0.25)return;
-      slotsArr.length=0;
-      slotsArr.push({start:Math.max(TRACK_START,s),end:Math.min(TRACK_END,en),label:slotLabel(s,en)});
-      buildTimeTrack(trackId,hoverId,rulerHint,slotsListId,slotsArr,modeType,shiftBtnsId);
-    };
-    document.addEventListener('mousemove',onMove);document.addEventListener('mouseup',onUp);
+    } else {
+      // Leere Schiene: neuen Slot ziehen
+      const pct=(e.clientX-rect.left)/rect.width;
+      let dragStart=TRACK_START+pct*(TRACK_END-TRACK_START);
+      hover.style.display='block';
+      const onMove=ev=>{
+        const p=(ev.clientX-rect.left)/rect.width;
+        const h=TRACK_START+p*(TRACK_END-TRACK_START);
+        const s=Math.min(dragStart,h),en=Math.max(dragStart,h);
+        hover.style.left=hoursToPercent(s)+'%';
+        hover.style.width=(hoursToPercent(en)-hoursToPercent(s))+'%';
+      };
+      const onUp=ev=>{
+        document.removeEventListener('mousemove',onMove);
+        document.removeEventListener('mouseup',onUp);
+        hover.style.display='none';
+        const p=Math.max(0,Math.min(1,(ev.clientX-rect.left)/rect.width));
+        const h=TRACK_START+p*(TRACK_END-TRACK_START);
+        let s=Math.min(dragStart,h),en=Math.max(dragStart,h);
+        s=Math.round(s*4)/4;en=Math.round(en*4)/4;
+        if(en-s<0.25)return;
+        slotsArr.length=0;
+        slotsArr.push({start:Math.max(TRACK_START,s),end:Math.min(TRACK_END,en),label:slotLabel(s,en)});
+        buildTimeTrack(trackId,hoverId,rulerHint,slotsListId,slotsArr,modeType,shiftBtnsId);
+      };
+      document.addEventListener('mousemove',onMove);
+      document.addEventListener('mouseup',onUp);
+    }
   };
 
   // Tag-Liste (für Speichern-Anzeige)
