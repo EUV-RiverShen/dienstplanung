@@ -112,7 +112,18 @@
   .allday-btn.sel-w,.edit-allday-btn.sel-w{background:var(--green-bg);border-color:var(--green-border);color:var(--green-text)}
   /* Zeitschiene */
   .time-track-wrap{margin-bottom:1.25rem;user-select:none}
-  .time-track-ruler{display:flex;justify-content:space-between;padding:0 0 3px;font-size:10px;color:var(--text-hint);font-family:'DM Mono',monospace}
+  .time-track-ruler{position:relative;height:14px;margin-bottom:3px;font-size:10px;color:var(--text-hint);font-family:'DM Mono',monospace}
+  .time-track-ruler span{position:absolute;transform:translateX(-50%)}
+  .slot-resize-handle{position:absolute;top:0;bottom:0;width:8px;cursor:ew-resize;z-index:2;background:rgba(255,255,255,0.25);border-radius:3px;opacity:0;transition:opacity .15s}
+  .time-track-slot:hover .slot-resize-handle{opacity:1}
+  .slot-resize-l{left:0;border-radius:3px 0 0 3px}
+  .slot-resize-r{right:0;border-radius:0 3px 3px 0}
+  .time-manual-wrap{display:flex;align-items:center;gap:6px;margin-top:8px}
+  .time-manual-input{width:72px;padding:5px 7px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);color:var(--text);font-size:13px;text-align:center}
+  .time-manual-input:focus{outline:none;border-color:var(--accent)}
+  .time-manual-sep{color:var(--text-muted);font-size:14px}
+  .time-manual-add{padding:5px 11px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--accent);font-size:16px;cursor:pointer;line-height:1}
+  .time-manual-add:hover{background:var(--accent);color:#fff}
   .time-track{position:relative;height:36px;background:var(--surface2);border-radius:6px;border:1px solid var(--border-strong);overflow:hidden;cursor:crosshair}
   .time-track-slot{position:absolute;top:0;bottom:0;border-radius:4px;pointer-events:none;transition:opacity 0.1s}
   .time-track-slot.type-u{background:var(--red-accent);opacity:0.8}
@@ -519,7 +530,7 @@ const U_MAP = {
   'u90639':'Salmi','u90698':'Alessandro',
 };
 const AMON_U = 'u90511';
-const REASON_SUGGESTIONS = ['Urlaub beantragt','Urlaub genehmigt','Uni','Krank','Arzttermin','Privat'];
+const REASON_SUGGESTIONS = ['Urlaub beantragt','Urlaub genehmigt','Uni','Arzttermin','Privat'];
 // Reasons that make the entry yellow (approved/confirmed)
 const APPROVED_REASONS = ['Urlaub genehmigt','Uni'];
 
@@ -533,7 +544,7 @@ const SLOTS = ['05:45 – 14:15','09:00 – 17:30','14:45 - 23:15'];
 const SHIFT_LABELS = ['05:45 – 14:15','09:00 – 17:30','14:45 – 23:15'];
 const WDAYS = ['So','Mo','Di','Mi','Do','Fr','Sa'];
 // Zeitschiene: 6:00 – 24:00 (18 Stunden)
-const TRACK_START = 6, TRACK_END = 24;
+const TRACK_START = 5.75, TRACK_END = 23.25;
 
 // Schicht → Stunden als [start, end] Dezimal
 function shiftToHours(label){
@@ -894,11 +905,11 @@ function buildTimeTrack(trackId, hoverId, rulerHint, slotsListId, slotsArr, mode
   const track=document.getElementById(trackId);
   const hover=document.getElementById(hoverId);
   if(!track)return;
-  // Ruler ticks
+  // Ruler ticks — 6, 9, 12, 15, 18, 21
   const ruler=document.getElementById(rulerHint);
   if(ruler){
     const ticks=[];
-    for(let h=TRACK_START;h<=TRACK_END;h+=3)ticks.push(`<span>${h}:00</span>`);
+    for(let h=6;h<=23;h+=3)ticks.push(`<span style="left:${hoursToPercent(h)}%">${h}</span>`);
     ruler.innerHTML=ticks.join('');
   }
   // Schicht-Buttons
@@ -907,8 +918,23 @@ function buildTimeTrack(trackId, hoverId, rulerHint, slotsListId, slotsArr, mode
     shiftC.innerHTML=SHIFT_LABELS.map(s=>{
       const hours=shiftToHours(s);
       const active=hours&&slotsArr.some(sl=>Math.abs(sl.start-hours[0])<0.1&&Math.abs(sl.end-hours[1])<0.1);
-      return`<button class="time-shift-btn${active?(modeType==='unavail'?' sel-u':' sel-w'):''}" onclick="toggleShift('${trackId}','${hoverId}','${rulerHint}','${slotsListId}','${shiftBtnsId}','${s}')">${s} Uhr</button>`;
+      return`<button class="time-shift-btn${active?(modeType==='unavail'?' sel-u':' sel-w'):''}" onclick="toggleShift('${trackId}','${hoverId}','${rulerHint}','${slotsListId}','${shiftBtnsId}','${s}')">${s}</button>`;
     }).join('');
+  }
+  // Manual time inputs — below shift buttons
+  const manualId=trackId+'_manual';
+  let manualWrap=document.getElementById(manualId);
+  if(!manualWrap){
+    manualWrap=document.createElement('div');
+    manualWrap.id=manualId;
+    manualWrap.className='time-manual-wrap';
+    const addCall=`addManualSlot('${trackId}','${hoverId}','${rulerHint}','${slotsListId}','${modeType}','${shiftBtnsId}')`;
+    manualWrap.innerHTML=`
+      <input type="number" class="time-manual-input" id="${trackId}_from" min="5.75" max="23" step="0.25" placeholder="Von" onkeydown="if(event.key==='Enter')document.getElementById('${trackId}_to').focus()">
+      <span class="time-manual-sep">–</span>
+      <input type="number" class="time-manual-input" id="${trackId}_to" min="6" max="23.25" step="0.25" placeholder="Bis" onkeydown="if(event.key==='Enter'){${addCall}}">
+      <button class="time-manual-add" onclick="${addCall}">＋</button>`;
+    track.parentNode.insertBefore(manualWrap, track.nextSibling.nextSibling||null);
   }
   renderTrackSlots(trackId, slotsListId, slotsArr, modeType, shiftBtnsId, hoverId, rulerHint);
   // Drag to add
@@ -934,9 +960,8 @@ function buildTimeTrack(trackId, hoverId, rulerHint, slotsListId, slotsArr, mode
       const p=Math.max(0,Math.min(1,(ev.clientX-rect.left)/rect.width));
       const h=TRACK_START+p*(TRACK_END-TRACK_START);
       let s=Math.min(dragStart,h),en=Math.max(dragStart,h);
-      // Snap to 15min
       s=Math.round(s*4)/4;en=Math.round(en*4)/4;
-      if(en-s<0.25)return; // too small
+      if(en-s<0.25)return;
       s=Math.max(TRACK_START,s);en=Math.min(TRACK_END,en);
       slotsArr.push({start:s,end:en,label:slotLabel(s,en)});
       buildTimeTrack(trackId,hoverId,rulerHint,slotsListId,slotsArr,modeType,shiftBtnsId);
@@ -951,10 +976,53 @@ function renderTrackSlots(trackId, slotsListId, slotsArr, modeType, shiftBtnsId,
   // remove old slot elements
   track.querySelectorAll('.time-track-slot').forEach(el=>el.remove());
   const cls=APPROVED_REASONS.includes(slotsArr._reason||'')?'type-approved':modeType==='unavail'?'type-u':'type-w';
-  slotsArr.forEach(sl=>{
+  slotsArr.forEach((sl,i)=>{
     const el=document.createElement('div');el.className='time-track-slot '+cls;
     el.style.left=hoursToPercent(sl.start)+'%';
     el.style.width=(hoursToPercent(sl.end)-hoursToPercent(sl.start))+'%';
+    el.title=sl.label+' Uhr';
+    // Left resize handle
+    const lh=document.createElement('div');lh.className='slot-resize-handle slot-resize-l';
+    lh.onmousedown=e=>{
+      e.stopPropagation();e.preventDefault();
+      const rect=track.getBoundingClientRect();
+      const onMove=ev=>{
+        const p=Math.max(0,Math.min(1,(ev.clientX-rect.left)/rect.width));
+        let newStart=Math.round((TRACK_START+p*(TRACK_END-TRACK_START))*4)/4;
+        newStart=Math.max(TRACK_START,Math.min(sl.end-0.25,newStart));
+        sl.start=newStart;sl.label=slotLabel(sl.start,sl.end);
+        el.style.left=hoursToPercent(sl.start)+'%';
+        el.style.width=(hoursToPercent(sl.end)-hoursToPercent(sl.start))+'%';
+        el.title=sl.label+' Uhr';
+      };
+      const onUp=()=>{
+        document.removeEventListener('mousemove',onMove);
+        document.removeEventListener('mouseup',onUp);
+        renderTrackSlots(trackId,slotsListId,slotsArr,modeType,shiftBtnsId,hoverId,rulerHint);
+      };
+      document.addEventListener('mousemove',onMove);document.addEventListener('mouseup',onUp);
+    };
+    // Right resize handle
+    const rh=document.createElement('div');rh.className='slot-resize-handle slot-resize-r';
+    rh.onmousedown=e=>{
+      e.stopPropagation();e.preventDefault();
+      const rect=track.getBoundingClientRect();
+      const onMove=ev=>{
+        const p=Math.max(0,Math.min(1,(ev.clientX-rect.left)/rect.width));
+        let newEnd=Math.round((TRACK_START+p*(TRACK_END-TRACK_START))*4)/4;
+        newEnd=Math.min(TRACK_END,Math.max(sl.start+0.25,newEnd));
+        sl.end=newEnd;sl.label=slotLabel(sl.start,sl.end);
+        el.style.width=(hoursToPercent(sl.end)-hoursToPercent(sl.start))+'%';
+        el.title=sl.label+' Uhr';
+      };
+      const onUp=()=>{
+        document.removeEventListener('mousemove',onMove);
+        document.removeEventListener('mouseup',onUp);
+        renderTrackSlots(trackId,slotsListId,slotsArr,modeType,shiftBtnsId,hoverId,rulerHint);
+      };
+      document.addEventListener('mousemove',onMove);document.addEventListener('mouseup',onUp);
+    };
+    el.appendChild(lh);el.appendChild(rh);
     track.appendChild(el);
   });
   const list=document.getElementById(slotsListId);if(!list)return;
@@ -972,6 +1040,21 @@ function renderTrackSlots(trackId, slotsListId, slotsArr, modeType, shiftBtnsId,
     });
   }
 }
+
+function addManualSlot(trackId,hoverId,rulerHint,slotsListId,modeType,shiftBtnsId){
+  const fromEl=document.getElementById(trackId+'_from');
+  const toEl=document.getElementById(trackId+'_to');
+  let s=parseFloat(fromEl.value),en=parseFloat(toEl.value);
+  if(isNaN(s)||isNaN(en)){showToast('Bitte Von und Bis eingeben.');return;}
+  s=Math.round(Math.max(TRACK_START,s)*4)/4;
+  en=Math.round(Math.min(TRACK_END,en)*4)/4;
+  if(en-s<0.25){showToast('Mindestens 15 Minuten.');return;}
+  const slotsArr=slotsListId.startsWith('multi')?multiTimeSlots:timeSlots;
+  slotsArr.push({start:s,end:en,label:slotLabel(s,en)});
+  fromEl.value='';toEl.value='';
+  buildTimeTrack(trackId,hoverId,rulerHint,slotsListId,slotsArr,modeType,shiftBtnsId);
+}
+window.addManualSlot=addManualSlot;
 
 function toggleShift(trackId,hoverId,rulerHint,slotsListId,shiftBtnsId,label){
   const slotsArr=slotsListId.startsWith('multi')?multiTimeSlots:timeSlots;
