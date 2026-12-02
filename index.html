@@ -15,6 +15,7 @@
     --red-bg:#FDF0EF;--red-border:#F09595;--red-text:#A32D2D;--red-accent:#E24B4A;
     --green-bg:#EEF5E6;--green-border:#97C459;--green-text:#3B6D11;--green-accent:#639922;
     --blue-bg:#EEF3FC;--blue-border:#8FB3EE;--blue-text:#1A4A9E;--blue-accent:#2563EB;
+    --yellow-bg:#FFFBEB;--yellow-border:#F5C842;--yellow-text:#7A5C00;--yellow-accent:#D4A017;
     --radius:10px;--radius-sm:6px;--shadow:0 2px 12px rgba(0,0,0,0.07);
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -79,8 +80,9 @@
   .day-pill{font-size:10px;font-weight:500;padding:2px 6px;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto}
   .pill-u{background:var(--red-bg);color:var(--red-text);border:1px solid var(--red-border)}
   .pill-w{background:var(--green-bg);color:var(--green-text);border:1px solid var(--green-border)}
+  .pill-approved{background:var(--yellow-bg);color:var(--yellow-text);border:1px solid var(--yellow-border)}
   .day-indicator{position:absolute;top:0;left:0;width:3px;height:100%;pointer-events:none}
-  .ind-u{background:var(--red-accent)}.ind-w{background:var(--green-accent)}
+  .ind-u{background:var(--red-accent)}.ind-w{background:var(--green-accent)}.ind-approved{background:var(--yellow-accent)}
   .ind-both{background:linear-gradient(to bottom,var(--red-accent) 50%,var(--green-accent) 50%)}
   /* Modals */
   .modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,10,8,0.45);z-index:200;align-items:center;justify-content:center;padding:1rem}
@@ -134,6 +136,7 @@
   .entry-badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:3px;white-space:nowrap}
   .badge-u{background:var(--red-bg);color:var(--red-text)}
   .badge-w{background:var(--green-bg);color:var(--green-text)}
+  .badge-approved{background:var(--yellow-bg);color:var(--yellow-text);border:1px solid var(--yellow-border)}
   .entry-name{font-weight:600}
   .entry-detail{color:var(--text-muted);font-size:12px}
   .entry-reason{font-size:12px;color:var(--red-text);font-weight:500}
@@ -279,6 +282,7 @@
 
   <div class="legend">
     <div class="legend-item"><div class="leg-dot" style="background:var(--red-accent)"></div>Nicht verfügbar</div>
+    <div class="legend-item"><div class="leg-dot" style="background:var(--yellow-accent)"></div>Urlaub genehmigt / Uni</div>
     <div class="legend-item"><div class="leg-dot" style="background:var(--green-accent)"></div>Wunschzeit</div>
     <span style="font-size:12px;color:var(--text-hint)">Gedrückt halten = mehrere Tage markieren &nbsp;·&nbsp; Strg+Klick = einzeln hinzufügen</span>
   </div>
@@ -289,6 +293,8 @@
     <span class="multisel-hint">ausgewählt</span>
     <div class="multisel-actions">
       <button class="multisel-btn apply" onclick="openMultiModal()">Eintrag für alle anlegen</button>
+      <button class="multisel-btn" id="multiEditAllBtn" onclick="openMultiEditModal()" style="display:none">✏️ Alle bearbeiten</button>
+      <button class="multisel-btn" id="multiDeleteAllBtn" onclick="deleteAllSelected()" style="display:none;border-color:var(--red-border);color:var(--red-text)">✕ Alle löschen</button>
       <button class="multisel-btn cancel" onclick="clearSelection()">Auswahl aufheben</button>
     </div>
   </div>
@@ -481,7 +487,9 @@ const U_MAP = {
   'u90639':'Salmi','u90698':'Alessandro',
 };
 const AMON_U = 'u90511';
-const REASON_SUGGESTIONS = ['Urlaub','Uni','Krank','Arzttermin','Privat'];
+const REASON_SUGGESTIONS = ['Urlaub beantragt','Urlaub genehmigt','Uni','Krank','Arzttermin','Privat'];
+// Reasons that make the entry yellow (approved/confirmed)
+const APPROVED_REASONS = ['Urlaub genehmigt','Uni'];
 
 // ══════════════════════════════════════════════
 //  Constants
@@ -499,7 +507,17 @@ const db  = getDatabase(app);
 // ══════════════════════════════════════════════
 let entries = [];
 let mode = 'unavail';
-let MONTH = { year: new Date().getFullYear(), month: new Date().getMonth() + 1 };
+// Default: next month; override from localStorage if user was on a different month
+const MONTH_STORAGE_KEY = 'verfuegbarkeit_month';
+function defaultMonth(){
+  const saved = localStorage.getItem(MONTH_STORAGE_KEY);
+  if(saved){try{const p=JSON.parse(saved);if(p.year&&p.month)return p;}catch(e){}}
+  // next month
+  const now=new Date();let m=now.getMonth()+2,y=now.getFullYear();
+  if(m>12){m=1;y++;}
+  return{year:y,month:m};
+}
+let MONTH = defaultMonth();
 let currentUNum = null, currentUserName = null;
 let appUnlocked = false;
 
@@ -568,7 +586,9 @@ function updateMonthNavLabel(){
 async function navigateMonth(dir){
   let m=MONTH.month+dir,y=MONTH.year;
   if(m<1){m=12;y--;}if(m>12){m=1;y++;}
-  MONTH={year:y,month:m};clearSelection();updateMonthNavLabel();await loadEntries();
+  MONTH={year:y,month:m};
+  try{localStorage.setItem(MONTH_STORAGE_KEY,JSON.stringify(MONTH));}catch(e){}
+  clearSelection();updateMonthNavLabel();await loadEntries();
 }
 window.navigateMonth=navigateMonth;
 
@@ -647,6 +667,14 @@ function updateSelectionUI(){
   const count=selectedDays.length;
   document.getElementById('multiselCount').textContent=`${count} Tag${count!==1?'e':''}`;
   bar.classList.toggle('visible',count>1);
+  // show "edit all" / "delete all" only if the current user has entries on selected days
+  const myEntriesInSelection=currentUserName?selectedDays.some(({day,month})=>
+    entries.some(e=>(e.month||'main')===month&&e.day===day&&canEdit(e.name))
+  ):false;
+  const editBtn=document.getElementById('multiEditAllBtn');
+  const delBtn=document.getElementById('multiDeleteAllBtn');
+  if(editBtn)editBtn.style.display=myEntriesInSelection?'':'none';
+  if(delBtn)delBtn.style.display=myEntriesInSelection?'':'none';
   // update cell highlighting
   document.querySelectorAll('.day-cell[data-day]').forEach(cell=>{
     const d=parseInt(cell.dataset.day),m=cell.dataset.month;
@@ -726,14 +754,23 @@ function buildDayCell(grid,month,day,dow,isWE,isTodayCell,isOverflow,d){
   const dayEnts=getDayEntries(month,day);
   const visibleEnts=dayEnts.filter(e=>canSee(e.name));
   const hasU=visibleEnts.some(e=>e.type==='unavail'),hasW=visibleEnts.some(e=>e.type==='wish');
-  if(hasU||hasW){const ind=document.createElement('div');ind.className='day-indicator '+(hasU&&hasW?'ind-both':hasU?'ind-u':'ind-w');cell.appendChild(ind);}
+  const hasApproved=visibleEnts.some(e=>e.type==='unavail'&&e.reason&&APPROVED_REASONS.includes(e.reason));
+  if(hasU||hasW){
+    let indCls='day-indicator ';
+    if(hasApproved&&!hasW)indCls+='ind-approved';
+    else if(hasU&&hasW)indCls+='ind-both';
+    else if(hasU)indCls+='ind-u';
+    else indCls+='ind-w';
+    const ind=document.createElement('div');ind.className=indCls;cell.appendChild(ind);
+  }
 
   const numEl=document.createElement('div');numEl.className='day-num';
   numEl.textContent=isOverflow?`${day} ${d.nextLabel}`:day;cell.appendChild(numEl);
 
   const pills=document.createElement('div');pills.className='day-pill-list';
   visibleEnts.slice(0,3).forEach(e=>{
-    const p=document.createElement('div');p.className='day-pill '+(e.type==='unavail'?'pill-u':'pill-w');
+    const isApproved=e.type==='unavail'&&e.reason&&APPROVED_REASONS.includes(e.reason);
+    const p=document.createElement('div');p.className='day-pill '+(isApproved?'pill-approved':e.type==='unavail'?'pill-u':'pill-w');
     const reasonTxt=e.reason?` · ${e.reason}`:'';
     p.textContent=e.name.split(' ')[0]+(e.allDay?' (ganzt.)':'')+reasonTxt;
     p.title=e.name+': '+(e.allDay?'Ganzer Tag':e.slots.join(', '))+(e.reason?' — Grund: '+e.reason:'')+(e.note?' — '+e.note:'');
@@ -922,6 +959,80 @@ async function saveMultiEntry(){
 }
 window.saveMultiEntry=saveMultiEntry;
 
+// ── Alle löschen ──
+async function deleteAllSelected(){
+  if(!currentUserName)return;
+  const myIds=[];
+  for(const {day,month} of selectedDays){
+    const ent=entries.filter(e=>(e.month||'main')===month&&e.day===day&&canEdit(e.name));
+    ent.forEach(e=>myIds.push(e.id));
+  }
+  if(!myIds.length){showToast('Keine eigenen Einträge in der Auswahl.');return;}
+  if(!confirm(`${myIds.length} eigene Einträge aus ${selectedDays.length} Tagen löschen?`))return;
+  setLoading(true);
+  for(const id of myIds){
+    await deleteEntryFromDb(String(id));
+    entries=entries.filter(e=>String(e.id)!==String(id));
+  }
+  setLoading(false);
+  await writeLog(`${myIds.length} Einträge gelöscht (Mehrfachauswahl)`,`${selectedDays.length} Tage`);
+  showToast(`${myIds.length} Einträge gelöscht.`);
+  clearSelection();buildCal();renderEntries();updateStats();
+}
+window.deleteAllSelected=deleteAllSelected;
+
+// ── Alle bearbeiten (nur Grund/Notiz) ──
+function openMultiEditModal(){
+  if(!currentUserName)return;
+  // We reuse the multi modal but set it to edit-mode
+  multiSelSlots=new Set();multiAllDay=false;multiCustomTags=[];multiReasonVal='';
+  document.getElementById('multiNoteInput').value='';
+  document.getElementById('multiCustomInput').value='';
+  document.getElementById('multiReasonInput').value='';
+  const isUnavail=mode==='unavail';
+  document.getElementById('multiReasonSection').style.display=isUnavail?'block':'none';
+  if(isUnavail)buildReasonSuggestions('multiReasonSuggestions','multiReasonInput',multiReasonVal,'setMultiReason');
+  document.getElementById('multiModalTitle').textContent=`${selectedDays.length} Tage bearbeiten`;
+  const sorted=[...selectedDays].sort((a,b)=>{const ma=a.month==='main'?0:1,mb=b.month==='main'?0:1;return ma-mb||a.day-b.day;});
+  document.getElementById('multidayTagList').innerHTML=sorted.map(({day,month})=>{
+    const dow=slotToDate(month,day).getDay();
+    return `<span class="multiday-tag">${WDAYS[dow]}, ${dayLabel(month,day)}</span>`;
+  }).join('');
+  // Change save button text
+  const saveBtn=document.querySelector('#multiModalOverlay .save-btn');
+  if(saveBtn){saveBtn.textContent='Alle bestehenden Einträge aktualisieren';saveBtn.onclick=()=>saveMultiEdit();}
+  multiUpdateAllDayBtn();multiRenderSlots();multiRenderCustomTags();
+  document.getElementById('multiModalOverlay').classList.add('open');
+}
+window.openMultiEditModal=openMultiEditModal;
+
+async function saveMultiEdit(){
+  if(!currentUserName)return;
+  const reason=(document.getElementById('multiReasonInput').value.trim())||multiReasonVal||'';
+  const note=document.getElementById('multiNoteInput').value.trim();
+  const hasSlots=multiAllDay||multiSelSlots.size>0||multiCustomTags.length>0;
+  const newSlots=multiAllDay?[]:[...Array.from(multiSelSlots),...multiCustomTags];
+  setLoading(true);
+  let updated=0;
+  for(const {day,month} of selectedDays){
+    const myEntries=entries.filter(e=>(e.month||'main')===month&&e.day===day&&canEdit(e.name));
+    for(const entry of myEntries){
+      if(hasSlots){entry.allDay=multiAllDay;entry.slots=newSlots;}
+      if(reason)entry.reason=reason;
+      if(note)entry.note=note;
+      await persistEntry(entry);updated++;
+    }
+  }
+  setLoading(false);
+  // reset save button
+  const saveBtn=document.querySelector('#multiModalOverlay .save-btn');
+  if(saveBtn){saveBtn.textContent='Für alle Tage speichern';saveBtn.onclick=()=>saveMultiEntry();}
+  await writeLog(`${updated} Einträge aktualisiert (Mehrfachauswahl)`,`${selectedDays.length} Tage`);
+  showToast(`${updated} Einträge aktualisiert!`);
+  clearSelection();buildCal();renderEntries();updateStats();closeMultiModal();
+}
+window.saveMultiEdit=saveMultiEdit;
+
 // ══════════════════════════════════════════════
 //  Edit modal
 // ══════════════════════════════════════════════
@@ -1036,7 +1147,8 @@ function renderEntries(){
     const m=e.month||'main';
     const dow=slotToDate(m,e.day).getDay();
     const timeLabel=e.allDay?'Ganzer Tag':e.slots.join(', ');
-    const badge=e.type==='unavail'?'<span class="entry-badge badge-u">🚫 Nicht verfügbar</span>':'<span class="entry-badge badge-w">✨ Wunsch</span>';
+    const isApproved=e.type==='unavail'&&e.reason&&APPROVED_REASONS.includes(e.reason);
+    const badge=isApproved?`<span class="entry-badge badge-approved">🟡 ${e.reason}</span>`:e.type==='unavail'?'<span class="entry-badge badge-u">🚫 Nicht verfügbar</span>':'<span class="entry-badge badge-w">✨ Wunsch</span>';
     const reasonHtml=e.reason?`<span class="entry-reason">📌 ${e.reason}</span>`:'';
     const noteHtml=e.note?`<span class="entry-note">"${e.note}"</span>`:'';
     const editable=canEdit(e.name);
